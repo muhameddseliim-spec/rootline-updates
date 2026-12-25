@@ -1,7 +1,7 @@
 {
-"v": 202612251242,
+"v": 202612251300,
 "needs": 2,
-"note": "Every picture is sharper now",
+"note": "German and Arabic word lists now read right",
 "files": [
 {
 "p": "analysis.js",
@@ -9,7 +9,7 @@
 },
 {
 "p": "app.css",
-"h": "5f323f3a68f46bf192ea1ab2e75c90a6409078198e1fca0efb34cd55ed0999a8"
+"h": "9290dc872870abdaaab814793c5952f5ba15b56e2ec74698a848c3d9c3d37eab"
 },
 {
 "p": "brain.js",
@@ -17,7 +17,7 @@
 },
 {
 "p": "core.js",
-"h": "13e265a5fd57cd523c05ddbb18f58f3bf375ff08bfab17346ca9ef77eb8ae1e9"
+"h": "08d196ff8b58201fa0e57c1b300db91ad944e6563bebf87fd7bb3cd19ae7fdd7"
 },
 {
 "p": "daily.js",
@@ -681,11 +681,11 @@
 },
 {
 "p": "index.html",
-"h": "2488c93770b25a445bab6e18b2c584c6707e911a04b40663d94f3e37160c9a6b"
+"h": "f9fc0bbeacd8382c0eb44baa6497a7dee8ef23f7224b6118ffa2d419f39ebd08"
 },
 {
 "p": "learn.js",
-"h": "e5010ee987c5ae0d54454b9eeb072b4a1a617a1d6f32096ccc0c7afeb2a0f019"
+"h": "ad185bb3dcace20c83576cd4b2908d29c91350a12c502e8f674ed91d5513afed"
 },
 {
 "p": "lib/mammoth/1.8.0/mammoth.browser.min.js",
@@ -714,6 +714,10 @@
 {
 "p": "native.js",
 "h": "914877a505fd2e00ed078ef1347fe5ef2c8e11df614fa477759320e57b300671"
+},
+{
+"p": "pdfread.js",
+"h": "9896e7a54ca4b81ba38e5022e507e7ba9dec9f6b8d07be8b32bcc368d1a8d718"
 },
 {
 "p": "track.js",

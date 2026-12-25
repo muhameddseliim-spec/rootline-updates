@@ -1,0 +1,62 @@
+/* Reads a PDF page by where the letters sit, so Arabic comes out joined and in the right order,
+ and word lists keep each word next to its own meaning. */
+const PR=(()=>{
+const ARX=/[\u0600-\u06ff\u0750-\u077f\ufb50-\ufdff\ufe70-\ufefc]/,LAT=/[A-Za-z\u00c0-\u024f\u0370-\u052f0-9]/,MARK=/^[\u064b-\u065f\u0670]+$/;
+// drawing shapes of Arabic letters back to plain letters
+const plain=s=>s.replace(/[\ufb00-\ufb06\ufb50-\ufdff\ufe70-\ufefc]+/g,m=>m.normalize('NFKC').replace(/\s+(?=[\u064b-\u065f\u0670])/g,'')).replace(/\u0640/g,'').replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'');
+const flip={'(':')',')':'(','[':']',']':'[','«':'»','»':'«'};
+const kind=s=>ARX.test(s)?'A':LAT.test(s)?'L':'N';
+function units(items){const o=[];
+ for(const t of items){const s=plain(t.str||'');if(!s.trim())continue;
+  const m=t.transform,fs=Math.hypot(m[2],m[3])||Math.abs(m[0])||10,lead=s.length-s.trimStart().length,cw=t.width/Math.max(1,s.length);
+  const x=m[4],y=m[5],mk=MARK.test(s.trim());
+  if(!mk&&t.width<.05&&s.trim().length===1&&!ARX.test(s))continue; // a broken vowel sign
+  // one piece can hold both languages. Cut it where the language changes
+  const parts=ARX.test(s)&&/[A-Za-z\u00c0-\u024f]/.test(s)?s.match(/[\u0600-\u06ff\u0750-\u077f][\u0600-\u06ff\u0750-\u077f\s،؛؟/()]*|[^\u0600-\u06ff\u0750-\u077f]+/g):[s];
+  let at=0;for(const p of parts){const w=cw*p.length,px=t.dir==='rtl'?x+t.width-cw*at-w:x+cw*at;at+=p.length;if(!p.trim())continue;o.push({s:p.trim(),x:px+(parts.length===1&&t.dir!=='rtl'?cw*lead:0),w:Math.max(w-(p.length-p.trim().length)*cw,mk?0:.1),y,fs,mk,k:kind(p)})}}
+ return o}
+function lines(U){const L=[];
+ for(const u of U.filter(u=>!u.mk).sort((a,b)=>b.y-a.y)){let b=null,d=1e9;for(let i=L.length-1;i>=0&&i>L.length-7;i--){const l=L[i],e=Math.abs(l.y-u.y);if(e<Math.max(l.fs,u.fs)*.5&&e<d){d=e;b=l}}
+  if(b){b.u.push(u);b.y+=(u.y-b.y)/b.u.length;b.fs=Math.max(b.fs,u.fs)}else L.push({y:u.y,fs:u.fs,u:[u]})}
+ // vowel signs sit above or below their letter
+ for(const u of U.filter(u=>u.mk)){let b=null,d=1e9;for(const l of L)if(Math.abs(l.y-u.y)<l.fs*1.2)for(const v of l.u)if(v.k==='A'){const c=u.x+u.w/2,e=Math.max(0,v.x-c,c-v.x-v.w)+Math.abs(l.y-u.y)*.4+Math.abs(c-v.x-v.w/2)*.05;if(e<d){d=e;b=v}}if(b&&d<b.fs)(b.m||=[]).push(u.s)}
+ return L.sort((a,b)=>b.y-a.y)}
+// neighbours of the same language and close together are one cell
+function cells(l){const u=l.u.sort((a,b)=>a.x-b.x),n=u.length;
+ u.forEach((v,i)=>{if(v.k!=='N')return;let a=i-1,b=i+1;while(a>=0&&u[a].k==='N')a--;while(b<n&&u[b].k==='N')b++;const ga=a>=0?v.x-u[a].x-u[a].w:1e9,gb=b<n?u[b].x-v.x-v.w:1e9;v.n=ga>1e8&&gb>1e8?'L':(ga<=gb?u[a]:u[b]).k});
+ const C=[];for(const v of u){const k=v.n||v.k,c=C.at(-1);if(c&&c.k===k&&v.x-c.e<l.fs*1.5){c.u.push(v);c.e=Math.max(c.e,v.x+v.w)}else C.push({k,x:v.x,e:v.x+v.w,u:[v]})}
+ for(const c of C){const A=c.k==='A',q=A?[...c.u].sort((a,b)=>(b.x+b.w)-(a.x+a.w)):c.u;let s='',p=null;
+  for(const v of q){const g=p?(A?p.x-v.x-v.w:v.x-p.x-p.w):0;if(p&&g>v.fs*(v.s.length>1&&p.s.length>1?.1:.16))s+=' ';s+=(A&&v.k==='N'&&v.s.length===1?flip[v.s]||v.s:v.s)+(v.m||[]).join('');p=v}
+  const o=s.search(/\(/),z=s.search(/\)/);if(A&&z>=0&&(o<0||z<o))s=s.replace(/[()]/g,x=>flip[x]);c.s=s.replace(/\s+/g,' ').replace(/\s+([،؛؟,.;:!?)\]])/g,'$1').replace(/([(\[])\s+/g,'$1').trim()}
+ return C.filter(c=>c.s)}
+const num=s=>/^[\d٠-٩]{1,4}\s*[.):\-]?$/.test(s);
+function rows(items){return lines(units(items)).map(l=>({y:l.y,fs:l.fs,c:cells(l)})).filter(r=>r.c.length)}
+const join=(c,sep)=>{const a=c.map(x=>x.s);if(a.length<2)return a[0]||'';const t=a.join(/^(der|die|das|to|the|el|la|le)$/i.test(a[0])?' ':sep);return t.length>70?a[0]:t};
+// a list of word, tab, meaning. Returns '' when the page has no such list
+function list(items){const R=rows(items);if(!R.length)return'';
+ for(const r of R)r.c=r.c.filter(c=>!num(c.s));
+ // a long word on two lines beside a one line meaning
+ for(let i=1;i<R.length-1;i++){const[u,r,d]=[R[i-1],R[i],R[i+1]],only=(x,k)=>x.c.length&&x.c.every(c=>c.k===k);if(only(r,'A')&&only(u,'L')&&only(d,'L')&&u.y-r.y<r.fs*.95&&r.y-d.y<r.fs*.95){r.c=[{k:'L',s:u.c.concat(d.c).map(c=>c.s).join(' ')},...r.c];R.splice(i+1,1);R.splice(i-1,1);i--}}
+ const any=R.some(r=>r.c.some(c=>c.k==='A'));
+ if(!any)return R.map(r=>r.c.map(c=>c.s).join('\t')).join('\n');
+ const has=(r,k)=>r.c.some(c=>c.k===k),full=r=>has(r,'A')&&has(r,'L'),
+  // a word centred beside a meaning of two lines has no line of its own meaning, but it is still a row
+  mid=r=>has(r,'L')&&!has(r,'A')&&R.some(q=>has(q,'A')&&!has(q,'L')&&Math.abs(q.y-r.y)<r.fs*.95),both=R.filter(r=>full(r)||mid(r)),alone=R.filter(r=>r.c.length&&!both.includes(r));
+ if(both.length>=alone.length*.35){
+  // a long cell wraps onto its own line. It belongs to the nearest full row
+  const add=new Map;for(const r of alone){let b=null,d=1e9;for(const q of both){const e=Math.abs(q.y-r.y);if(e<d){d=e;b=q}}const gap=Math.min(...both.filter(q=>q!==b).map(q=>Math.abs(q.y-b?.y)),1e9);if(b&&d<b.fs*4&&d<gap*.6&&r.fs<b.fs*1.25){add.has(b)||add.set(b,[]);add.get(b).push(r)}}
+  return both.flatMap(r=>{const A=r.c.filter(c=>c.k==='A'),B=r.c.filter(c=>c.k==='L');
+   if(A.length===B.length&&A.length>1){const o=[];for(let i=0;i<A.length;i++)o.push(B[i].s+'\t'+A[i].s);return o}
+   const ex=add.get(r)||[],txt=k=>{const up=ex.filter(e=>e.y>r.y).sort((a,b)=>b.y-a.y),dn=ex.filter(e=>e.y<r.y).sort((a,b)=>b.y-a.y),t=e=>e.c.filter(c=>c.k===k).map(c=>c.s).join(' ');return[...up.map(t),k==='A'?join([...A].reverse(),' '):join(B,', '),...dn.map(t)].filter(Boolean).join(' ')};
+   return[txt('L')+'\t'+txt('A')]}).join('\n')}
+ // the meaning is written under the word
+ const o=[];let w=null;for(const r of R){const s=r.c.map(c=>c.s).join(' ');if(!has(r,'A'))w=s;else if(!has(r,'L')&&w){o.push(w+'\t'+s);w=null}}return o.join('\n')}
+// running text for books
+function text(items){let o='',py=null,ph=0;for(const r of rows(items)){const a=r.c.filter(c=>c.k==='A').reduce((n,c)=>n+c.s.length,0),b=r.c.filter(c=>c.k==='L').reduce((n,c)=>n+c.s.length,0),s=(a>b?[...r.c].reverse():r.c).map(c=>c.s).join(' ');if(py!=null)o+=py-r.y>Math.max(r.fs,ph)*1.9?'\n\n':'\n';o+=s;py=r.y;ph=r.fs}return o}
+// some files keep every Arabic word backwards. The common endings and beginnings tell which way is right
+const W=t=>t.match(/[\u0621-\u064a]{3,}/g)||[];
+const score=w=>{let n=0;for(const x of w){if(/^(ال|لل)/.test(x))n++;if(/[ةى]$/.test(x))n++;if(/لا$/.test(x))n--;if(/^[ةىؤئء]/.test(x)||/[ةى](?=.)/.test(x))n--}return n};
+const turn=t=>{const w=W(t),r=w.map(x=>[...x].reverse().join(''));return w.length>7&&score(r)>score(w)+2?t.replace(/[\u0600-\u06ff][\u0600-\u06ff ،/]*[\u0600-\u06ff]/g,m=>[...m].reverse().join('')):t};
+// true when Arabic still looks like loose letters
+const loose=t=>{const w=t.match(/[\u0621-\u064a\u064b-\u065f]+/g)||[];return w.length>11&&w.filter(x=>x.length<2&&x!=='و').length/w.length>.25};
+return{list,text,turn,loose,plain,ar:items=>items.some(t=>ARX.test(t.str||''))}})();
