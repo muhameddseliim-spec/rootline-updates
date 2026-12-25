@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rootline</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<link rel="stylesheet" href="fonts/font.css">
+<link rel="stylesheet" href="app.css?v=202612251801">
+</head>
+<body class="boot">
+<main id="page"><div><p class="load">Opening your day</p></div></main>
+<div id="map" hidden>
+  <header id="top"><button id="mback" class="ico bk" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><nav id="chips" aria-label="Goals"></nav><button id="new" class="ico" aria-label="Add a goal"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></header>
+  <div id="stage"><canvas id="cv" aria-hidden="true"></canvas><div id="world"></div></div>
+  <button id="fit" class="ico" aria-label="Show the whole map"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <div class="dockwrap"><section id="dock" aria-label="Next move" hidden></section><section id="sheet" role="dialog" aria-labelledby="q" hidden></section></div>
+</div>
+<nav id="tabs" aria-label="Sections"></nav>
+<section id="pane" role="dialog" aria-modal="true" aria-label="Details" hidden></section>
+<div id="toast" role="status" hidden></div>
+<script>self.ROOT_V=202612251801;self.ROOT_SCRIPTS=["core.js?v=202612251801", "data.js?v=202612251801", "gymdata.js?v=202612251801", "map.js?v=202612251801", "brain.js?v=202612251801", "habits.js?v=202612251801", "track.js?v=202612251801", "within.js?v=202612251801", "daily.js?v=202612251801", "goals.js?v=202612251801", "gym.js?v=202612251801", "pdfread.js?v=202612251801", "learn.js?v=202612251801", "analysis.js?v=202612251801", "move.js?v=202612251801", "home.js?v=202612251801"]</script>
+<script src="native.js?v=202612251801"></script>
+</body>
+</html>

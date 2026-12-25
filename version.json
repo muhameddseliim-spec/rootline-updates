@@ -1,7 +1,7 @@
 {
-"v": 202612251333,
+"v": 202612251801,
 "needs": 2,
-"note": "Fix a badly read word list in one tap",
+"note": "Arabic letters fixed in your word lists",
 "files": [
 {
 "p": "analysis.js",
@@ -61,7 +61,7 @@
 },
 {
 "p": "home.js",
-"h": "ff213f3e1c611107e0af3ac57e200fa510f61116d35780b9c95dcf91d2e28e80"
+"h": "cdb74b4a29f52e762268b31bc279f3cab88dcfd3a2dc2b41358297910cbb9ea3"
 },
 {
 "p": "img/d_character.webp",
@@ -681,11 +681,11 @@
 },
 {
 "p": "index.html",
-"h": "7610d8f2f2c64938fbedfbceabca7d49ffdd32b5809f4d53d5b38807b6aa147e"
+"h": "ce48bc4aebf7fa221fe2eac668b299fab3edcebdd5af746454b57e8fb22c2176"
 },
 {
 "p": "learn.js",
-"h": "2c7596222b6f4a5a6819eb381ba7061f6901b7711752efa30e7c5120876904e1"
+"h": "6ff236e1d9e454c0f57f890a183455af8b08ec843892827637fc2bbbdb73abd7"
 },
 {
 "p": "lib/mammoth/1.8.0/mammoth.browser.min.js",
@@ -717,7 +717,7 @@
 },
 {
 "p": "pdfread.js",
-"h": "9896e7a54ca4b81ba38e5022e507e7ba9dec9f6b8d07be8b32bcc368d1a8d718"
+"h": "3742504c212477a35e376ff17ba22ac37434cb051adee47a18adc67ee195cff3"
 },
 {
 "p": "track.js",
