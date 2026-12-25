@@ -1,7 +1,7 @@
 {
-"v": 202612251300,
+"v": 202612251333,
 "needs": 2,
-"note": "German and Arabic word lists now read right",
+"note": "Fix a badly read word list in one tap",
 "files": [
 {
 "p": "analysis.js",
@@ -681,11 +681,11 @@
 },
 {
 "p": "index.html",
-"h": "f9fc0bbeacd8382c0eb44baa6497a7dee8ef23f7224b6118ffa2d419f39ebd08"
+"h": "7610d8f2f2c64938fbedfbceabca7d49ffdd32b5809f4d53d5b38807b6aa147e"
 },
 {
 "p": "learn.js",
-"h": "ad185bb3dcace20c83576cd4b2908d29c91350a12c502e8f674ed91d5513afed"
+"h": "2c7596222b6f4a5a6819eb381ba7061f6901b7711752efa30e7c5120876904e1"
 },
 {
 "p": "lib/mammoth/1.8.0/mammoth.browser.min.js",
