@@ -1,0 +1,108 @@
+/* Shared helpers, saved data and the pane stack. Classic scripts share these names. */
+const $=i=>document.getElementById(i), RM=matchMedia('(prefers-reduced-motion:reduce)');
+const HUES=['#7ce0ff','#ff8a6b','#c6f26b','#f2a3e4','#ffe08a','#8fb0ff'];
+const SEC={goals:{n:'Goals',c:'#7ce0ff',k:'#2f9fc9'},within:{n:'Prime',c:'#ff8a6b',k:'#e0633f'},learn:{n:'Learn',c:'#c9a2ff',k:'#a878e8'}};
+const SORD=['goals','within','learn']; // stack order checked for colour blind readers
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const X='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',BACK='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',GO='<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',TICK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',PLUS='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',CHART='<svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>';
+// h(tag, props, ...children): text always goes in as text. svg takes only constants from this code.
+function h(tag,p={},...kids){const e=document.createElement(tag);for(const k in p){const v=p[k];if(v==null||v===false)continue;if(k==='on')e.onclick=v;else if(k==='input')e.oninput=v;else if(k==='svg')e.innerHTML=v;else if(k==='class')e.className=v;else e.setAttribute(k,v===true?'':v)}e.append(...kids.flat(9).filter(c=>c!=null&&c!==false));return e}
+const main=(t,on)=>h('button',{class:'btn main',on},t),alt=(t,on)=>h('button',{class:'btn',on},t);
+const ut=(tag,cls,t)=>h(tag,{class:cls,dir:'auto'},t); // text a person wrote
+const plural=(n,a,b)=>n+' '+(n===1?a:b||a+'s');
+
+/* dates: everything is keyed by the local day */
+const dk=(d=new Date())=>{d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const pd=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d,12)};
+const addD=(k,n)=>{const d=pd(k);d.setDate(d.getDate()+n);return dk(d)};
+const today=()=>dk(), gap=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const WS=/Cairo|Riyadh|Dubai|Kuwait|Amman|Baghdad/.test(Intl.DateTimeFormat().resolvedOptions().timeZone||'')?6:1;
+const weekOf=k=>addD(k,-((pd(k).getDay()-WS+7)%7));
+const DN=['S','M','T','W','T','F','S'],DL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const nice=(k,o={day:'numeric',month:'short'})=>pd(k).toLocaleDateString('en-GB',o);
+
+/* ---------- saved data ----------
+ S[name] is an array of records {id, at, deleted?}. The newest at wins on every device.
+ days records merge event by event, so two devices on one day never lose anything. */
+const COLS=['goals','me','habits','days','within','items','prog','gym'];
+const S={library:[]};COLS.forEach(c=>S[c]=[]);
+const dirty={},busy={};COLS.forEach(c=>{dirty[c]=new Set();busy[c]=new Set()});
+let cloudOff=false;const settled=()=>!window.claude?.use||remote.within||cloudOff;
+let UID=null,DB=null,canShare=false,booted=false,cloudToo=false;const remote={};
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}self.Native?.keep(k,v)}};
+{const old=ls.get('rootline.v1');UID=ls.get('rl.uid')||old?.uid||null;for(const c of COLS)S[c].push(...(ls.get('rl.'+c)||(c==='goals'&&old?.goals)||[]))}
+const all=c=>S[c].filter(r=>!r.deleted), rec=(c,id)=>S[c].find(r=>r.id===id&&!r.deleted);
+const colRef=c=>DB.collection('data/users/'+UID+(c==='goals'?'':'/lists/'+c));
+function save(c,r){const i=S[c].findIndex(x=>x.id===r.id);r.at=Math.max(Date.now(),(r.at||0)+1,((S[c][i]||0).at||0)+1);if(i<0)S[c].push(r);else S[c][i]=r;dirty[c].add(r.id);ls.set('rl.'+c,S[c]);push(c);return r}
+const drop=(c,id)=>save(c,{id,deleted:true});
+async function push(c){if(!DB||!remote[c])return;for(const id of[...dirty[c]]){if(busy[c].has(id))continue;const r=S[c].find(x=>x.id===id);dirty[c].delete(id);if(!r)continue;busy[c].add(id);
+ try{await colRef(c).doc(id).set(clone(r));busy[c].delete(id);if(dirty[c].has(id))push(c)}catch(e){busy[c].delete(id);dirty[c].add(id);if(!push.told){push.told=1;toast('Saved on this device only')}}}}
+addEventListener('online',()=>COLS.forEach(push));
+function mergeIn(c,docs){let ch=0;const seen=new Set();for(const d of docs){const r=clone(d.data()||{});if(!r.id||(c==='goals'&&!r.deleted&&!Array.isArray(r.nodes)))continue;seen.add(r.id);const i=S[c].findIndex(x=>x.id===r.id),l=S[c][i];
+  if(i<0){S[c].push(r);ch=1}
+  else if(c==='days'){const a=l.ev||{},b=r.ev||{},ev={...b,...a};for(const k in b)if(b[k]===0)ev[k]=0;
+   if(Object.keys(ev).some(k=>!(k in b)||(ev[k]===0&&b[k]!==0)))dirty[c].add(r.id);
+   if(Object.keys(ev).some(k=>!(k in a)||(ev[k]===0&&a[k]!==0))){l.ev=ev;l.at=Math.max(l.at||0,r.at||0);ch=1}}
+  else if((r.at||0)>(l.at||0)){S[c][i]=r;ch=1}else if((r.at||0)<(l.at||0))dirty[c].add(r.id)}
+ S[c].forEach(r=>{if(!seen.has(r.id))dirty[c].add(r.id)});return ch}
+async function connect(done,changed){let left=COLS.length;let timer;const ok=()=>{clearTimeout(timer);if(!booted){booted=true;done()}};
+ timer=setTimeout(ok,10000);if(!window.claude?.use)return ok();if(rec('me','me'))ok();
+ claude.use('sample').then(s=>{Brain.fn=s;changed('brain')}).catch(()=>{});
+ try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user){cloudOff=true;return ok()}const mine=await user.id();if(!mine){cloudOff=true;return ok()}
+  if(UID&&UID!==mine){COLS.forEach(c=>{S[c].length=0;ls.set('rl.'+c,[])});try{localStorage.removeItem('rootline.v1')}catch(e){}changed('me')}
+  UID=mine;ls.set('rl.uid',mine);DB=db;canShare=await user.canEdit();cloudToo=true;
+  for(const c of COLS){let first=true;const one=()=>{if(first){first=false;if(!--left)ok()}};colRef(c).onSnapshot(s=>{if(s.metadata?.fromCache)return;const ch=mergeIn(c,s.docs);remote[c]=true;ls.set('rl.'+c,S[c]);push(c);one();if(ch)changed(c)},one)}
+  db.collection('library').onSnapshot(s=>{if(s.metadata?.fromCache)return;S.library=s.docs.map(d=>clone(d.data())).filter(r=>r&&r.id&&!r.deleted);changed('library')},()=>{});
+ }catch(e){cloudOff=true;ok()}}
+
+/* long texts: read only when needed, kept in IndexedDB and in the cloud */
+const Texts={mem:{},open(){return this.db||=new Promise(r=>{try{const q=indexedDB.open('rootline',1);q.onupgradeneeded=()=>q.result.createObjectStore('t');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})},
+ ref(it,n){return DB.doc(it.shared?'library/'+it.id+'/parts/c'+n:'data/users/'+UID+'/lists/texts/'+it.id+'c'+n)},
+ async put(it,n,pages){const k=it.id+'c'+n;this.mem[k]=pages;self.Native?.keepText(k,pages);const d=await this.open();if(d)try{d.transaction('t','readwrite').objectStore('t').put(pages,k)}catch(e){}if(DB)await this.ref(it,n).set({pages})},
+ async get(it,n){const k=it.id+'c'+n;if(this.mem[k])return this.mem[k];const d=await this.open();if(d){const v=await new Promise(r=>{try{const q=d.transaction('t').objectStore('t').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});if(v)return this.mem[k]=v}
+  if(self.Native){const v=await Native.text(k);if(v)return this.mem[k]=v}
+  if(DB){const s=await this.ref(it,n).get();if(s.exists)return this.mem[k]=clone(s.data().pages)}return null}};
+
+/* ---------- the record of what got done ---------- */
+function log(s,k,o={}){const{day=today(),...rest}=o,r=rec('days',day)||{id:day,ev:{}},id=uid();r.ev[id]={s,k,t:Date.now(),...rest};save('days',r);return{id,day}}
+function unlog(e){const r=e&&rec('days',e.day);if(r&&r.ev[e.id]){r.ev[e.id]=0;save('days',r)}}
+const LOSS={slip:1,urge:1,skip:1};
+// habits live inside a section. Older ones had none, so the name decides until the person moves it
+const secOf=x=>x.sec||(/read|english|study|learn|book|word|قراءة|انجليزي|مذاكرة/i.test(x.name)?'learn':/deep work|plan|goal|project|scroll/i.test(x.name)?'goals':'within');
+const isWin=e=>!LOSS[e.k];
+function events(a='0',b='9'){const out=[],put=(day,e)=>{if(day>=a&&day<=b)out.push({day,...e})};
+ for(const g of all('goals'))for(const n of g.nodes||[])if(n.done>1e12)put(dk(n.done),{s:'goals',k:!n.p?'goal':n.kind==='step'?'step':'blocker',l:n.text,t:n.done,ref:n.id,g:g.id});
+ for(const x of all('habits'))for(const d in x.log){const v=x.log[d];if(x.kind==='bad')v&&put(d,{s:secOf(x),k:v>0?'held':'slip',l:x.name,ref:x.id,t:+pd(d)});else if(v>=(x.target||1))put(d,{s:secOf(x),k:'kept',l:x.name,ref:x.id,t:+pd(d)})}
+ for(const r of all('days'))for(const i in r.ev)if(r.ev[i]){const e=r.ev[i];put(r.id,{id:i,...e,s:e.s==='habits'?secOf(rec('habits',e.ref)||{name:e.l||''}):e.s})}
+ if(self.Daily_)Daily_.events(put);
+ return out}
+const me=()=>rec('me','me')||{id:'me'};
+const xp=()=>all('days').reduce((s,r)=>s+Object.values(r.ev).reduce((a,e)=>a+(e&&e.x||0),0),0)+Object.values(rec('within','daily')?.log||{}).reduce((s,d)=>s+Object.keys(d).length*5,0);
+function streak(){const d=new Set(events().filter(isWin).map(e=>e.day));let k=today(),n=0;if(!d.has(k))k=addD(k,-1);while(d.has(k)){n++;k=addD(k,-1)}return n}
+
+/* ---------- toast and panes ---------- */
+let tt;function toast(t,undo){clearTimeout(tt);const e=$('toast');e.replaceChildren(h('span',{},t),...(undo?[h('button',{on:()=>{e.hidden=true;undo()}},'Undo')]:[]));e.className=undo?'':'solo';if(undo)self.Native?.buzz();e.hidden=false;tt=setTimeout(()=>e.hidden=true,undo?6000:2600)}
+const Panes={};let stack=[],before=null; // each pane is a name plus plain state, so a reload can put it back
+function pane(name,st={},swap){$('toast').hidden=true;if(!stack.length)before=document.activeElement;if(swap)stack.pop();stack.push({name,st});draw(true)}
+function draw(fresh){const p=$('pane'),t=stack[stack.length-1];document.body.classList.toggle('paned',!!t);p.hidden=!t;$('page').inert=$('map').inert=!!t;if(!t)return;const y=p.scrollTop;const spec=Panes[t.name](t.st);if(!spec)return back();
+ p.style.setProperty('--hue',(SEC[spec.s]||{c:'#f4f6f8'}).c);
+ p.replaceChildren(h('header',{},spec.lock&&!spec.prev?h('i'):h('button',{class:'ico bk','aria-label':'Back',svg:BACK,on:spec.prev||back}),spec.step?h('div',{class:'steps',role:'img','aria-label':`Step ${spec.step[0]} of ${spec.step[1]}`},h('b',{style:`width:${spec.step[0]/spec.step[1]*100}%`})):h('span'),spec.lock||stack.length<2?h('i'):h('button',{class:'ico','aria-label':'Close',svg:X,on:closeAll})),h('div',{class:'body'},spec.body));p.classList.toggle('w2',!!spec.wide);
+ p.scrollTop=fresh?0:y;if(fresh){p.style.animation='none';p.offsetHeight;p.style.animation='';const f=p.querySelector('[data-focus]')||p.querySelector('h2');if(f){if(f.tagName==='H2')f.tabIndex=-1;f.focus({preventScroll:true})}}p.querySelectorAll('.seg').length&&segs(p);spec.after?.(p)}
+function back(){stack.pop();if(!stack.length)return closeAll();draw(true)}
+function closeAll(){stack=[];$('pane').hidden=true;$('pane').replaceChildren();document.body.classList.remove('paned');$('page').inert=$('map').inert=false;render();if(before?.isConnected)before.focus({preventScroll:true})}
+const field=(st,key,p={})=>{const e=h(p.area?'textarea':'input',{id:'f_'+key,dir:'auto',maxlength:p.max||160,placeholder:p.ph,type:p.type,inputmode:p.mode,rows:p.area,'aria-label':p.label||p.ph,autocomplete:'off','data-focus':p.focus,enterkeyhint:p.key,input:ev=>{st[key]=ev.target.value;p.go?.()}});e.value=st[key]??'';return e};
+const pickOne=(opts,val,set,cls='chips')=>h('div',{class:cls,role:'group'},opts.map(([v,t,sub])=>h('button',{'aria-pressed':String(v===val),on:()=>set(v)},t,sub&&h('small',{},sub))));
+const ring=(p,c,s=44)=>{const r=s/2-3,L=2*Math.PI*r;return h('span',{class:'ring',svg:`<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}"><circle cx="${s/2}" cy="${s/2}" r="${r}" stroke="#262b31"/>${p>0?`<circle cx="${s/2}" cy="${s/2}" r="${r}" stroke="${c}" stroke-dasharray="${L*Math.min(1,p)} ${L}" transform="rotate(-90 ${s/2} ${s/2})"/>`:''}</svg>`})};
+const bar=(p,c)=>h('div',{class:'bar'},h('b',{style:`width:${Math.max(0,Math.min(100,p*100))}%;${c?'background:'+c:''}`}));
+
+/* pictures: one style across the app */
+// every man comes in glass and in solid. Settings decides which set shows
+const MEN=new Set(['d_mind','d_presence','d_social','d_character','d_fitness','f_body','s_man','s_day','h_gym']);
+const pic=(n,c)=>h('img',{class:'pic '+(c||''),src:'img/'+n+(MEN.has(n)&&me().guy!=='solid'?'_g':'')+'.webp',alt:'',loading:c==='big'?'eager':'lazy',decoding:'async',draggable:'false'});
+// head: every page inside a section starts with the same back button
+const backBtn=()=>h('button',{class:'ico bk','aria-label':'Back',svg:BACK,on:()=>goBack()});
+const head=(t,sub,act)=>h('div',{class:'hd2'},h('div',{class:'bar1'},backBtn(),act||h('i')),h('h1',{},t),sub&&h('p',{class:'say'},sub));
+const hero=(img,t,sub,...btn)=>h('section',{class:'hero'},pic(img),h('div',{class:'bar1'},backBtn()),h('div',{class:'in'},h('h1',{},t),sub&&ut('p','say',sub),btn.length>0&&h('div',{class:'btns'},btn)));
+const tile=(img,t,sub,on)=>h('button',{class:'tile',on},pic(img),h('span',{},h('b',{},t),sub&&h('small',{},sub)));
+const prow=(img,t,sub,on,end)=>h('button',{class:'prow',on},pic(img),h('span',{},ut('b','',t),sub&&ut('small','',sub)),end||h('span',{class:'i',svg:GO}));

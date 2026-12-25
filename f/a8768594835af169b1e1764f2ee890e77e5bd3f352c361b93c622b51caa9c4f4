@@ -1,0 +1,105 @@
+/* Fitness and Training content. One entry per exercise. The machine you use is a note on it, so nothing is listed twice. */
+const GRP={chest:'Chest',back:'Back',shoulders:'Shoulders',biceps:'Biceps',triceps:'Triceps',forearms:'Forearms',quads:'Quadriceps',hams:'Hamstrings',glutes:'Glutes',calves:'Calves',core:'Abs and Core',full:'Full Body'};
+const SETS={push:['Push',['chest','shoulders','triceps']],pull:['Pull',['back','biceps','forearms']],legs:['Legs',['quads','hams','glutes','calves']]};
+const EQ={machine:'Machine',dumbbell:'Dumbbells',barbell:'Barbell',cable:'Cable',smith:'Smith Machine',kettlebell:'Kettlebell',band:'Band',body:'Bodyweight'};
+/* id | name | main muscle | also works | equipment | flags (p pair of dumbbells, b bodyweight, t timed) | steps */
+const EXS=`bench|Barbell Bench Press|chest|triceps,shoulders|barbell||Lie with eyes under the bar and feet flat;Lower the bar to mid chest with elbows slightly in;Press up until your arms are straight
+incline_db|Incline Dumbbell Press|chest|shoulders,triceps|dumbbell|p|Set the bench to a low incline;Lower the dumbbells beside your upper chest;Press up and slightly together
+chest_press|Chest Press Machine|chest|triceps,shoulders|machine||Set the seat so the handles meet mid chest;Push forward without locking hard;Return slowly until you feel a stretch
+pec_deck|Pec Deck Fly|chest|shoulders|machine||Sit tall with elbows a little bent;Bring your arms together in front;Open slowly to a comfortable stretch
+cable_cross|Cable Crossover|chest|shoulders|cable||Stand between the cables with one foot forward;Bring your hands together in a wide arc;Let them open slowly
+push_up|Push Up|chest|triceps,core|body|b|Hands a little wider than shoulders;Keep one straight line from head to heels;Lower the chest near the floor and push up
+pulldown|Lat Pulldown|back|biceps|machine||Hold the bar wider than your shoulders;Pull it to your upper chest with elbows down;Let it rise slowly until your arms are long
+cable_row|Seated Cable Row|back|biceps|cable||Sit tall with knees slightly bent;Pull the handle to your waist;Reach forward slowly without rounding
+bb_row|Barbell Row|back|biceps,hams|barbell||Hinge at the hips with a flat back;Pull the bar to your lower ribs;Lower it under control
+pull_up|Pull Up|back|biceps,forearms|body|b|Hang with hands wider than shoulders;Pull until your chin passes the bar;Lower until your arms are straight
+db_row|One Arm Dumbbell Row|back|biceps|dumbbell||Put one knee and hand on the bench;Pull the dumbbell to your hip;Lower until the arm is long
+db_press|Dumbbell Shoulder Press|shoulders|triceps|dumbbell|p|Sit with your back supported;Start with dumbbells at ear height;Press up without arching your back
+lateral|Lateral Raise|shoulders||dumbbell|p|Stand tall with a small bend in the elbows;Raise your arms out to shoulder height;Lower slower than you lifted
+sh_press|Shoulder Press Machine|shoulders|triceps|machine||Set the seat so the handles are at shoulder height;Press up smoothly;Lower until your elbows pass your shoulders
+face_pull|Face Pull|shoulders|back|cable||Set the rope at face height;Pull toward your face with elbows high;Squeeze and return slowly
+bb_curl|Barbell Curl|biceps|forearms|barbell||Stand tall with elbows at your sides;Curl the bar up without swinging;Lower it all the way
+hammer|Hammer Curl|biceps|forearms|dumbbell|p|Hold the dumbbells with palms facing in;Curl up while the wrists stay straight;Lower slowly
+preacher|Preacher Curl Machine|biceps|forearms|machine||Rest your upper arms flat on the pad;Curl up without lifting your elbows;Lower until almost straight
+cable_curl|Cable Curl|biceps|forearms|cable||Stand close to the low pulley;Curl with still elbows;Keep tension on the way down
+pushdown|Triceps Pushdown|triceps||cable||Keep your elbows at your sides;Push down until your arms are straight;Return to about ninety degrees
+overhead|Overhead Triceps Extension|triceps||dumbbell||Hold one dumbbell overhead with both hands;Lower it behind your head;Extend without flaring the elbows
+close_grip|Close Grip Bench Press|triceps|chest,shoulders|barbell||Hold the bar at shoulder width;Lower to your lower chest with elbows close;Press up strongly
+dip|Bench Dip|triceps|chest,shoulders|body|b|Hands on the bench beside your hips;Bend the elbows to about ninety degrees;Push up and stay close to the bench
+wrist_curl|Wrist Curl|forearms||barbell||Rest your forearms on your thighs;Let the bar roll toward your fingers;Curl the wrists up
+reverse_curl|Reverse Curl|forearms|biceps|barbell||Hold the bar with palms down;Curl up with still elbows;Lower slowly
+farmer|Farmer Carry|forearms|core,full|dumbbell|pt|Pick up two heavy dumbbells;Walk tall with small steps;Count the seconds until your grip fades
+leg_press|Leg Press|quads|glutes,hams|machine||Feet shoulder width on the platform;Lower until your knees reach about ninety degrees;Push without locking the knees
+leg_ext|Leg Extension|quads||machine||Line up your knees with the machine joint;Lift until the legs are straight;Lower slowly
+squat|Barbell Back Squat|quads|glutes,core|barbell||Rest the bar on your upper back;Sit down between your hips with chest up;Drive up through the whole foot
+smith_squat|Smith Machine Squat|quads|glutes|smith||Place your feet slightly in front of the bar;Lower until thighs are parallel;Push up and turn the hooks at the end
+lunge|Walking Lunge|quads|glutes,hams|dumbbell|p|Take a long step forward;Lower the back knee near the floor;Push up into the next step
+lying_curl|Lying Leg Curl|hams|calves|machine||Lie down with the pad above your heels;Curl toward your hips;Lower under control
+seated_curl|Seated Leg Curl|hams|calves|machine||Line up your knees with the machine joint;Pull the pad down and back;Return slowly
+rdl|Romanian Deadlift|hams|glutes,back|barbell||Stand tall holding the bar;Push your hips back with a flat back;Stop at a stretch and stand up
+hip_thrust|Hip Thrust|glutes|hams|barbell||Upper back on the bench and bar over the hips;Lift until your body is level;Squeeze at the top then lower
+kickback|Cable Kickback|glutes|hams|cable||Attach the strap to one ankle;Push the leg back without arching;Return slowly then switch sides
+band_walk|Band Side Walk|glutes||band|b|Place the band above your knees;Stay in a half squat;Take steady steps to each side
+glute_bridge|Glute Bridge|glutes|hams,core|body|b|Lie down with knees bent;Lift your hips until the body is straight;Hold one second and lower
+stand_calf|Standing Calf Raise|calves||machine||Put the balls of your feet on the block;Rise as high as you can;Lower until you feel a stretch
+seat_calf|Seated Calf Raise|calves||machine||Set the pad just above your knees;Raise your heels fully;Lower slowly
+plank|Plank|core||body|bt|Elbows under your shoulders;One straight line from head to heels;Breathe and count the seconds
+cable_crunch|Cable Crunch|core||cable||Kneel and hold the rope beside your head;Bring your ribs toward your hips;Return slowly
+leg_raise|Hanging Leg Raise|core|forearms|body|b|Hang with still shoulders;Lift your legs to hip height;Lower without swinging
+twist|Russian Twist|core||body|b|Lean back with a long spine;Turn your chest from side to side;Hold a plate to make it harder
+deadlift|Deadlift|full|back,hams,glutes|barbell||Stand with the bar over the middle of your feet;Grip and keep your back flat;Push the floor away and stand tall
+swing|Kettlebell Swing|full|glutes,hams|kettlebell||Push your hips back with a flat back;Snap the hips forward;Let the kettlebell float to chest height
+burpee|Burpee|full|chest,quads|body|b|Squat and place your hands down;Step or jump back to a plank;Return and jump up
+goblet|Goblet Squat|full|quads,glutes|kettlebell||Hold the kettlebell at your chest;Squat between your knees;Stand up tall`.split('\n').map(l=>{const a=l.split('|');return{id:a[0],n:a[1],g:a[2],s:a[3]?a[3].split(','):[],e:a[4],p:a[5].includes('p'),b:a[5].includes('b'),t:a[5].includes('t'),how:a[6].split(';')}});
+const ROUT=[['push','Push day','chest',['bench','incline_db','sh_press','lateral','pushdown']],['pull','Pull day','back',['pulldown','cable_row','face_pull','bb_curl','hammer']],['legs','Leg day','quads',['squat','leg_press','lying_curl','hip_thrust','stand_calf']],['upper','Upper body','shoulders',['chest_press','pulldown','db_press','cable_row','cable_curl','pushdown']],['lower','Lower body','hams',['leg_press','rdl','leg_ext','seated_curl','seat_calf']],['full','Full body','full',['goblet','chest_press','cable_row','sh_press','plank']]].map(a=>({id:'r_'+a[0],name:a[1],g:a[2],xs:a[3],built:1}));
+/* name | kcal, protein, carbs, fat per 100 g | one serving in grams | what a serving is. Rounded, home cooking varies */
+const FOODS=`Ful medames|110|7|15|3|200|plate
+Taameya|330|13|32|18|25|piece
+Koshari|160|5.5|28|3.5|400|plate
+Baladi bread|260|9|54|1.3|90|loaf
+Rice with vermicelli|160|3|31|2.8|180|plate
+White rice|130|2.7|28|0.3|180|plate
+Molokhia|45|3|4|2.2|250|bowl
+Mahshi|150|2.5|21|6|200|plate
+Macarona bechamel|180|8|17|9|250|piece
+Hawawshi|270|12|24|14|220|loaf
+Feteer meshaltet|380|7|45|19|120|piece
+Kofta|250|17|4|18|120|two fingers
+Shawarma sandwich|220|13|20|10|220|sandwich
+Lentil soup|65|4|10|1|300|bowl
+Baba ganoush|130|3|9|10|80|small plate
+Tahini|595|17|21|54|20|spoon
+Areesh cheese|98|11|3.5|4.5|100|piece
+White cheese|264|14|4|21|50|piece
+Basbousa|340|5|52|13|90|piece
+Kunafa|360|5|50|16|100|piece
+Chicken breast|165|31|0|3.6|150|breast
+Chicken thigh|209|26|0|11|120|thigh
+Lean beef|217|26|0|12|150|portion
+Tilapia|128|26|0|2.7|150|fish
+Tuna in water|116|26|0|1|120|can
+Boiled egg|155|13|1|11|50|egg
+Yogurt|61|3.5|4.7|3.3|170|cup
+Milk|61|3.2|4.8|3.3|240|glass
+Whey protein|400|80|8|6|30|scoop
+Oats|389|17|66|7|50|half cup
+Pasta|158|6|31|1|200|plate
+Boiled potato|87|2|20|0.1|170|potato
+Sweet potato|90|2|21|0.2|150|potato
+French fries|312|3.5|41|15|120|portion
+Lentils|116|9|20|0.4|180|cup
+Green salad|20|1|4|0.2|150|bowl
+Olive oil|884|0|0|100|10|spoon
+Peanuts|567|26|16|49|30|handful
+Peanut butter|588|25|20|50|16|spoon
+Banana|89|1|23|0.3|120|banana
+Apple|52|0.3|14|0.2|180|apple
+Orange|47|1|12|0.1|150|orange
+Mango|60|0.8|15|0.4|200|mango
+Dates|277|2|75|0.2|24|three dates
+Watermelon|30|0.6|8|0.2|300|slice
+Pizza|266|11|33|10|110|slice
+Tea with sugar|16|0|4|0|200|cup`.split('\n').map(l=>{const a=l.split('|');return{n:a[0],k:+a[1],p:+a[2],c:+a[3],f:+a[4],g:+a[5],u:a[6]}});
+const MOVE=[['walk','Walk',3.5],['run','Run',9.8],['bike','Bike',7],['elliptical','Elliptical',5],['stairs','Stairs',8],['swim','Swim',6],['football','Football',7]];
+const BODY=[['kg','Weight','kg',1],['smm','Skeletal muscle mass','kg',1],['bf','Body fat','%',1],['bfm','Body fat mass','kg',1],['bmi','BMI','',1],['vf','Visceral fat level','',0],['tbw','Total body water','L',1],['bmr','BMR','kcal',0]];
+const SEG=[['la','Left arm'],['ra','Right arm'],['tr','Trunk'],['ll','Left leg'],['rl','Right leg']];

@@ -1,0 +1,30 @@
+/* Daily tasks for each side of Prime. Switch one on and it comes to Today every day until it is off.
+ One record keeps it all: on {id:1}, mine [{id,d,t}], log {day:{id:1}} */
+const DT={mind:['Name one feeling out loud','Take ten slow breaths','Write one worry and what you can do','Ten minutes without the phone'],
+ presence:['Groom before you go out','Fix your posture three times','Hold eye contact when you greet','Speak slower in one conversation'],
+ social:['Greet one new person','Ask one real question','Check on a friend','Give one honest compliment'],
+ character:['Keep one small promise','Say let me check before yes','Say one thing you usually hide','Finish one thing you left open'],
+ direction:['Pick the top task for tomorrow','Do the hardest task first','Write down what you spent','Ten minutes on your main goal'],
+ fitness:['Walk 20 minutes','Stretch ten minutes','Protein with every meal','Sleep before midnight']};
+const DKF=[...DK,'fitness'],dName=d=>DIM[d]?.n||'Fitness';
+const Daily={
+ r:()=>{const r=rec('within','daily');return r?clone(r):{id:'daily',on:{},mine:[],log:{}}},
+ list:d=>[...DT[d].map((t,i)=>({id:d.slice(0,3)+i,d,t})),...Daily.r().mine.filter(m=>m.d===d)],
+ on:d=>{const r=Daily.r();return Daily.list(d).filter(x=>r.on[x.id])},
+ did:(id,day=today())=>!!rec('within','daily')?.log?.[day]?.[id],
+ find(id){for(const d of DKF){const x=Daily.list(d).find(y=>y.id===id);if(x)return x}return null},
+ flip(x){const r=Daily.r(),on=!r.on[x.id];if(on)r.on[x.id]=1;else delete r.on[x.id];save('within',r);refresh();toast(on?'On your Today every day':'Off your Today')},
+ tick(x){const r=Daily.r(),t=today(),was=clone(r),l=r.log[t]||={};if(l[x.id])delete l[x.id];else l[x.id]=1;save('within',r);refresh();if(l[x.id])toast('Done today',()=>{save('within',was);refresh()})},
+ add(d,t){const r=Daily.r(),id='u'+uid();r.mine.push({id,d,t});r.on[id]=1;save('within',r)},
+ cut(x){const was=Daily.r(),r=clone(was);r.mine=r.mine.filter(m=>m.id!==x.id);delete r.on[x.id];save('within',r);refresh();toast('Deleted',()=>{save('within',was);refresh()})},
+ // names of deleted tasks fall back to their side
+ events(put){const r=rec('within','daily');if(!r)return;for(const day in r.log)for(const id in r.log[day]){const x=Daily.find(id);put(day,{s:'within',k:'daily',l:x?.t||'Daily task',d:x?.d,ref:id,t:+pd(day)})}},
+ // one card per side: the next task, and it moves on when you finish it
+ cards:()=>DKF.map(d=>{const A=Daily.on(d);if(!A.length)return null;const left=A.filter(x=>!Daily.did(x.id)),x=left[0]||A[A.length-1],n=A.length-left.length;return{s:'within',from:dName(d)+', daily',t:left.length?x.t:'All daily tasks done',sub:n+' of '+A.length+' today',pic:'d_'+d,done:!left.length,cta:'Done',act:()=>Daily.tick(x),go:()=>pane(DIM[d]?'dim':'daily',{d})}}).filter(Boolean),
+ sub:d=>{const A=Daily.on(d);return A.length?A.filter(x=>Daily.did(x.id)).length+' of '+A.length+' today':'Add daily'}
+};
+function dailyList(d){const r=Daily.r();return[h('h3',{},'Daily tasks'),h('p',{class:'say',style:'margin:-4px 0 8px'},'Switch one on and it shows on Today'),h('div',{class:'dts'},Daily.list(d).map(x=>{const on=!!r.on[x.id],ok=on&&Daily.did(x.id),own=x.id[0]==='u'&&!DT[d].some((_,i)=>d.slice(0,3)+i===x.id);
+ return h('div',{class:'dt'+(on?' on':'')+(ok?' ok':'')},on&&h('button',{class:'ck2'+(ok?' on':''),'aria-pressed':String(ok),'aria-label':(ok?'Done, ':'Mark ')+x.t,on:()=>Daily.tick(x)},ring(ok?1:0,SEC.within.c,38),h('i',{class:'i',svg:ok?TICK:''})),ut('b','',x.t),own&&!on&&h('button',{class:'txt',on:()=>Daily.cut(x)},'Delete'),h('button',{class:'sw',role:'switch','aria-checked':String(on),'aria-label':x.t,on:()=>Daily.flip(x)},h('i')))})),h('button',{class:'txt',style:'padding:0;margin-top:6px',on:()=>pane('dnew',{d})},'Write my own')]}
+Panes.daily=st=>({s:'within',body:[pic('d_'+st.d,'big'),h('h2',{},dName(st.d)),dailyList(st.d)]});
+Panes.dnew=st=>({s:'within',body:[pic('d_'+st.d,'mid'),h('h2',{},'Your own daily task'),h('p',{class:'say'},'Small enough to do on a busy day'),h('form',{},field(st,'t',{ph:'Call my father',label:'Daily task',max:80,focus:true}),h('button',{class:'btn main'},'Add to Today'))],after(el){el.querySelector('form').onsubmit=e=>{e.preventDefault();const t=(st.t||'').trim();if(!t)return $('f_t').focus();Daily.add(st.d,t);back();toast('On your Today every day')}}});
+self.Daily_=Daily;

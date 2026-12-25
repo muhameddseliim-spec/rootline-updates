@@ -1,0 +1,193 @@
+/* The Man Within content. Plain facts, each lesson names the idea behind it. */
+const DIM={mind:{n:'Mind',s:'Mental strength and emotional mastery',t:['Emotional regulation','Resilience','Self confidence','Independent thinking','Self awareness','Rejection and criticism','Insecurity','Needing approval less']},
+presence:{n:'Presence',s:'How you look, move and sound',t:['Grooming and skin','Hygiene','Personal style','Fitness','Posture','Eye contact','Voice','Presentation']},
+social:{n:'Social',s:'Conversation and relationships',t:['Communication','Social confidence','Charisma','Listening','Humor and stories','Group dynamics','Dating','Healthy relationships']},
+character:{n:'Character',s:'Self respect and conduct',t:['Assertiveness','Boundaries','Saying no','Handling disrespect','Integrity','Accountability','Decisions','Walking away']},
+direction:{n:'Direction',s:'Purpose, discipline and independence',t:['Consistency','Habits','Goals','Ambition','Money','Independence','Leadership','Time','Meaning']}};
+const DK=Object.keys(DIM),LV=['','Ease','Stretch','Bold'],LX=[0,20,35,50];
+const RATE=['Never','Rarely','Sometimes','Often','Always'];
+/* q: statement rated 0 to 4, or a situation with [answer, score 0 to 4] */
+const QUIZ=[
+['mind','I can feel angry and still choose what I do next'],['mind','Criticism gives me something to use, not only something to feel'],['mind','I make choices without checking what others think first'],
+['mind','A friend jokes about your work in front of people',[['Laugh along and feel bad for days',1],['Snap back harder',0],['Say it landed badly, then move on',4],['Go quiet and leave early',1]]],
+['presence','I take care of my skin, hair and hygiene without being reminded'],['presence','I move my body on purpose at least three days a week'],['presence','I stand tall and hold eye contact when I speak'],
+['presence','You have an important meeting tomorrow',[['Wear whatever is clean in the morning',1],['Prepare the clothes and sleep early',4],['Worry about it but prepare nothing',0],['Buy something new in a rush',2]]],
+['social','I start conversations with people I do not know'],['social','I listen to understand and not only to reply'],['social','I tell people I care about how I really feel'],
+['social','You arrive at an event where you know one person',[['Stay next to him all night',2],['Look at your phone until someone comes',0],['Introduce yourself to two new people',4],['Leave after ten minutes',0]]],
+['character','I say no when I mean no'],['character','I admit my mistakes before someone finds them'],['character','I speak up when something crosses my line'],
+['character','A colleague keeps giving you his tasks',[['Do them and complain later',1],['Tell him clearly what you can and cannot take',4],['Ignore his messages',1],['Expose him in the group chat',0]]],
+['direction','I finish what I start even when the mood is gone'],['direction','I know where my money goes each month'],['direction','My week has time for what matters most to me'],
+['direction','You planned to train but the day was long',[['Skip it and start again next month',0],['Do a ten minute version',4],['Skip it and feel guilty',1],['Move it to a fixed time tomorrow',3]]]];
+
+/* id, dimension, level, title, objective, how, scene, minutes, done when, reflection */
+const MISSIONS=[
+['m1','mind',1,'Name it before you act','Put a word on a feeling so it stops driving','Next time you feel tense, stop for one breath. Say to yourself I feel and add one exact word. Then choose what to do.','A message annoys you and your thumb is already typing',5,'You named one feeling before you reacted','What changed in the seconds after you named it'],
+['m2','mind',1,'Catch one approval check','Notice when you look for validation','Watch for one moment when you check likes, repeat a story or ask was that ok. Write down what you hoped to hear.','You posted something and opened the app four times',5,'You wrote down one moment','What would be enough if nobody answered'],
+['m3','mind',1,'Two kind facts','Answer your inner critic with evidence','Write one harsh thing you say about yourself. Under it write two facts that show it is not the whole story.',null,8,'One thought and two facts are on paper','Would you say the first line to a friend'],
+['m4','mind',1,'Ten slow breaths','Calm the body first','Breathe in for four and out for six, ten times. Do it before something you usually rush into.','You are about to walk into a call you dislike',4,'You finished ten breaths','Where in your body did it change first'],
+['m5','mind',2,'Take criticism with one question','Hear feedback without defending','When someone corrects you, say thank you and ask one question that makes it clearer. No explanation of yourself.','Your manager says the work feels unfinished',10,'You asked one question and did not defend','What part of the feedback is true'],
+['m6','mind',2,'Hold your own opinion','Think for yourself in public','Form your view on one topic before you read or hear anyone else. Then share it once, calmly.','A group chat agrees quickly on something',10,'You shared a view you formed alone','Did you change it for a reason or for comfort'],
+['m7','mind',2,'Answer a frustration slowly','Make space between event and reply','Pick one frustrating moment today and wait ten minutes before you reply or decide.','A driver cuts you off or a client changes his mind',10,'You waited the full ten minutes','What would the fast version of you have done'],
+['m8','mind',2,'Write the fear in full','Make a worry smaller by finishing it','Write what you fear, what would happen next, and what you would do on that day.',null,12,'Your fear has three written lines','Which part is in your hands'],
+['m9','mind',3,'Ask for something you may not get','Learn that no does not break you','Make one fair request where a no is quite possible. Accept the answer with grace.','You ask for a better price, a favor or a second chance',15,'You asked and stayed kind whatever the answer','What did you expect to feel and what did you feel'],
+['m10','mind',3,'Ask for hard feedback','Invite the truth','Ask someone who knows your work what is one thing I should do better. Only listen.','You sit with a colleague you respect',20,'You got one honest answer and only said thank you','What will you try because of it'],
+['m11','mind',3,'A day without posting or checking','See who you are without the audience','Spend one full day with no posting and no checking reactions.','You did something you are proud of and nobody knows',10,'The day ended with no checks','When was the pull strongest'],
+['m12','mind',3,'Tell someone what you are carrying','Strength includes asking','Tell one person you trust about something heavy. Ask only to be heard.','Someone asks how are you and you usually say fine',20,'You told one person something true','What did it cost you and what did it give'],
+['p1','presence',1,'Fix one grooming detail','Care shows in small things','Choose one thing: nails, beard line, eyebrows, skin, breath. Finish it properly today.',null,10,'One detail is done','How long had you been ignoring it'],
+['p2','presence',1,'Posture check, five times','Teach your body an open shape','Set five moments today. Each time, feet flat, chest open, shoulders down, chin level.','You are three hours into desk work',5,'You did five checks','Which situations make you shrink'],
+['p3','presence',1,'Wear something that fits','Fit matters more than price','Put aside anything that does not fit you today. Wear the best fitting thing you own.',null,10,'Your outfit fits well','Did you stand differently'],
+['p4','presence',1,'Walk for twenty minutes','Move without a screen','Walk outside at a steady pace with the phone in your pocket.',null,20,'Twenty minutes walked','What did you think about without the phone'],
+['p5','presence',2,'Finish a planned workout','Keep a promise with your body','Decide the workout before the day starts. Do it as planned, even at half effort.','You are tired and the couch is close',35,'The planned workout is done','What nearly stopped you'],
+['p6','presence',2,'Speak ten percent slower','Let your words have weight','In one conversation, slow down and finish each sentence before the next begins.','You are explaining an idea and start to rush',10,'You held the slower pace in one talk','How did people listen'],
+['p7','presence',2,'Hold eye contact kindly','Look like you mean it','In three conversations, look at the person while they speak and keep it soft. Look away naturally.','A cashier, a colleague, a friend',10,'You did it three times','Who looked away first and did it matter'],
+['p8','presence',2,'Edit your wardrobe','Remove what lowers you','Take out five items you do not feel good in. Give away what is still useful.',null,30,'Five items are out','What do the ones you kept have in common'],
+['p9','presence',3,'Record yourself speaking','Meet your real voice','Record two minutes on a topic you know. Watch it once for voice and once for body.','You prepare for a presentation',15,'You watched it twice and noted one fix','What was better than you expected'],
+['p10','presence',3,'Ask for an honest style opinion','See yourself from outside','Ask someone with good taste what one change would help your look most. Try it.','A friend who always dresses well',20,'You asked and tried the change','What did you feel ready to hear'],
+['p11','presence',3,'Present standing up','Own a small stage','Explain an idea to at least two people while standing, hands free, no reading.','A team meeting where everyone stays seated',20,'You stood and spoke without reading','What did your hands do'],
+['p12','presence',3,'Train at your real limit','Know effort from excuse','Do a workout you find hard but safe. Stop at good form, not at the first doubt. Stop at any pain.',null,45,'You finished with good form','When did your mind quit before your body'],
+['s1','social',1,'Greet three people first','Go first','Say hello by name or with a smile to three people before they do.','The guard, the neighbor, the barista',5,'Three greetings done','Who seemed surprised'],
+['s2','social',1,'Ask one better question','Move past how are you','Ask someone what was the best part of your week, then ask one more about the answer.','A colleague at the coffee machine',8,'You asked a follow up','What did you learn that you did not know'],
+['s3','social',1,'Give one specific compliment','Notice people','Tell someone one exact thing they did well and why it helped.','A teammate fixed something quietly',5,'You said it to them directly','How did it feel to give it'],
+['s4','social',1,'Put the phone away','Give full attention','Have one meal or talk with your phone out of sight.','Dinner with family',20,'The phone stayed away','What did you notice about the other person'],
+['s5','social',2,'Start a talk with someone new','Lower the wall','Begin with something you both can see: the place, the queue, the event. Two minutes is enough.','You wait next to someone at an event',10,'You spoke for about two minutes','What did you fear and did it happen'],
+['s6','social',2,'Listen and say it back','Make someone feel understood','When a person shares something, repeat the core in your own words before you add yours.','A friend complains about his job',15,'You said it back and they agreed','Did you want to fix it'],
+['s7','social',2,'Tell a short story well','Hold a room for one minute','Prepare a one minute story: where, what went wrong, what changed. Tell it once.','Lunch with friends goes quiet',12,'You told it to someone','Which moment made them lean in'],
+['s8','social',2,'Reach out to someone you miss','Relationships need a first move','Message or call one person you have lost touch with. No request, only interest.','A friend from university',10,'You reached out','Why had it been so long'],
+['s9','social',3,'Invite someone','Lead the plan','Invite a person or a group to something with a clear time and place. A no is fine.','You like someone and keep waiting for the right time',15,'The invitation is sent','What did being clear feel like'],
+['s10','social',3,'Say the honest thing with care','Close a gap in a relationship','Tell someone close one thing you have avoided. Start with what you value about them.','Your partner thinks everything is fine',25,'You said it calmly','What did you hear back'],
+['s11','social',3,'Bring two people together','Build your circle','Introduce two people who should know each other and say why.','A designer and a founder you both know',15,'The introduction is made','What do you give to the people around you'],
+['s12','social',3,'Join a group on your own','Walk in alone','Go to a class, a meetup or a game without anyone you know. Talk to two people.','The room is full and you know nobody',60,'You talked to two people','At what minute did it get easier'],
+['c1','character',1,'Say let me check first','Stop the automatic yes','When asked for something today, answer let me check and get back to you. Then decide.','A friend asks for your weekend',5,'You used the sentence once','What would you have agreed to'],
+['c2','character',1,'Give one honest opinion','Be known, not only liked','When asked what you prefer, answer with your real preference.','Where do you want to eat',5,'You gave a real preference','What do you usually say instead'],
+['c3','character',1,'Keep one tiny promise','Trust yourself again','Choose something small you will do by a set hour. Do it.',null,10,'It was done on time','How do you feel about your own word'],
+['c4','character',1,'Write your three lines','Know your limits before they are tested','Write three behaviors you will not accept toward you and three you will not do to others.',null,10,'Six lines are written','Which one gets crossed most'],
+['c5','character',2,'Decline one request','Say no without a long story','Refuse one thing you truly cannot take. Use no, thank you for asking, and stop there.','Extra work arrives on a full day',8,'You said no with one short reason or none','Did guilt appear and how long did it stay'],
+['c6','character',2,'Own a mistake first','Be the one who says it','Tell someone about a mistake of yours before they find it. Add what you will do.','You sent the wrong file to a client',10,'You said it and offered a fix','What did it do to their trust'],
+['c7','character',2,'Address something small','Speak early and calmly','Raise one small discomfort using when you, I feel, I would like.','A roommate or colleague repeats a small habit',10,'You said all three parts','What were you protecting by staying quiet'],
+['c8','character',2,'Make a delayed decision','Choose and move','Pick a decision you have postponed. Give it fifteen minutes, choose, write why.','Two offers sit in your inbox',15,'The decision is made and written','What were you waiting for'],
+['c9','character',3,'Set a boundary with a consequence','Mean what you say','Tell someone what you will do if a behavior repeats. Choose something you can really do. If you feel unsafe, skip this and get help.','A person raises his voice at you again',15,'You said the line and the consequence','Can you keep it'],
+['c10','character',3,'Leave what lowers you','Walking away is a choice','Exit one conversation, group or thread that keeps disrespecting you. No speech needed.','An argument turns into insults',10,'You left calmly','What did you want the last word to give you'],
+['c11','character',3,'Repair something you broke','Finish the apology','Apologize to someone without the word but. Ask what would help.','You hurt a friend months ago',20,'You apologized with no excuse','What was hard to leave out'],
+['c12','character',3,'Stand up for someone','Use your strength for others','When someone is treated unfairly, say one calm sentence for them or support them after.','A quiet colleague gets interrupted again',10,'You spoke or supported them','What usually keeps you silent'],
+['d1','direction',1,'Do the postponed task for ten minutes','Break the wall','Take the task you avoid most. Work for ten minutes only. You may stop after.','The form you have not filled for weeks',10,'Ten minutes are done','Was it the task or the start'],
+['d2','direction',1,'Write tomorrow tonight','Begin the day decided','Before sleep write three things for tomorrow and mark the one that matters.',null,6,'Three lines, one marked','Is the marked one yours or someone else’s'],
+['d3','direction',1,'Track every expense today','See your money','Write each thing you spend today, even the small ones.','Coffee, a ride, a subscription',5,'All expenses are written','Which one would you not repeat'],
+['d4','direction',1,'One screen free hour','Take your attention back','Choose one hour with no social apps. Decide before what you will do in it.',null,60,'The hour is complete','What did your hand reach for'],
+['d5','direction',2,'One deep work block','Do real work','Work forty five minutes on one thing. Phone in another room.','A design you keep touching for five minutes at a time',45,'One full block without switching','What did you finish'],
+['d6','direction',2,'Cancel one leak','Stop paying for nothing','Find one subscription or habit that costs money and gives little. Cancel it.',null,15,'It is cancelled','Where should that money go'],
+['d7','direction',2,'Do something you usually hand to others','Be able on your own','Cook, fix, book or solve one thing you normally ask someone to do.','The tap has been leaking for a week',30,'You did it yourself','What else have you assumed you cannot do'],
+['d8','direction',2,'Plan the week in one page','Give time a shape','Place your top three outcomes in the calendar with real hours.','Your week fills up with other people’s plans',20,'Three blocks are booked','What did you have to remove'],
+['d9','direction',3,'Lead one thing','Take responsibility for others','Take charge of one thing people are waiting on. Set the goal, the parts and the time.','A family trip nobody organizes',30,'Everyone knows the plan','How did you share the credit'],
+['d10','direction',3,'Write your five year page','Choose a direction','Write one page on a normal day of your life in five years. Work, people, body, money.',null,30,'One page is written','What on that page can start this month'],
+['d11','direction',3,'Have the money talk','Face the numbers','List what you own, owe, earn and spend. Set one rule for the next three months.',null,40,'The list and one rule are written','Which number did you avoid'],
+['d12','direction',3,'Finish something open','Complete a circle','Choose one project that is almost done. Close it today, even if it is not perfect.','The portfolio page that needs one more fix',60,'It is finished and shared or closed','What were you getting from leaving it open']
+].map(a=>({id:a[0],d:a[1],l:a[2],t:a[3],o:a[4],how:a[5],scene:a[6],min:a[7],done:a[8],ask:a[9]}));
+
+const WEEKLY={mind:['Sit with a hard truth','Choose one thing you have avoided admitting. Write it on day one, tell one person by day four, take one action by day seven.'],presence:['Seven days of care','Follow one simple morning routine for skin, hair and clothes every day this week. Same order each time.'],social:['Host something small','Bring at least two people together this week. Tea at home counts.'],character:['A week of clean yes and no','For seven days only say yes to what you will do. Everything else gets a kind no.'],direction:['One hour before the world','Four times this week, give the first free hour of the day to your most important goal.']};
+
+/* dimension, title, what, why, when, try, idea behind it */
+const LESSONS=[
+['mind','Name the feeling, lower the heat','Give your emotion one exact word. Not bad, but embarrassed, jealous or tired.','Putting feelings into words tends to reduce their intensity and gives you a moment to choose.','Before you answer a message, enter a meeting or raise your voice.','Think of the last hour. Name the strongest feeling in one word.','Affect labeling'],
+['mind','Your first thought is a draft','When something happens, look for a second explanation before you believe the first one.','The way you interpret an event shapes how you feel about it. Changing the reading changes the feeling, honestly and without denial.','When you feel insulted, ignored or sure that you failed.','Take one event from today and write another fair explanation for it.','Cognitive reappraisal'],
+['mind','Rejection is information','Treat a no as data about fit, timing or approach. Not as a verdict on your worth.','People who separate one result from who they are recover faster and try again sooner.','After a lost client, a date that ends early or an unanswered message.','Write one no you got and what it told you about fit or timing.','Growth mindset and attribution'],
+['mind','Worth that does not need applause','Choose what you value and measure yourself by whether you lived it today.','Self esteem that depends on approval rises and crashes with every reaction. Values stay still.','When you notice you are performing for a reaction.','Name one value and one thing you did today that matched it.','Contingent self worth'],
+['mind','Confidence comes after','Act while unsure, in small steps, and let the proof collect.','Belief in your ability grows mainly from experiences of doing the thing, more than from pep talks.','When you keep waiting to feel ready.','Pick one small action you can finish today that scares you a little.','Self efficacy'],
+['presence','The base layer','Clean skin, fresh breath, trimmed nails, tidy hair, clean clothes. In that order of effort.','People form quick impressions from what they can see. Basic care removes noise so they can meet you.','Every day, before anything stylish.','Look at your hands. Fix what you see.','First impressions'],
+['presence','Fit, then color, then brand','Make shoulders, sleeves and trouser length right. Then use few colors that work together.','Good fit makes any price look considered. Fewer choices also save attention each morning.','When you buy, and when you clear your wardrobe.','Find the one item that fits you best and note why.','Choice reduction'],
+['presence','Open posture, honest reason','Stand tall and open because it helps you breathe and speak, and because it reads as ease.','An upright shape is linked with feeling a little better. Claims that a pose changes your hormones have not held up well.','Before you speak and during long sitting.','Stand, drop your shoulders and take three breaths.','Embodied posture research'],
+['presence','A voice people can follow','Finish sentences, drop the pace and allow silence after an important line.','Listeners need time to process. A pause marks what matters and gives you air.','In meetings, voice notes and difficult talks.','Say your name and what you do with one pause in the middle.','Speech processing'],
+['presence','Train for the mood, keep the body','Three sessions a week you can repeat beat one perfect month.','Regular exercise supports mood, sleep and energy. Consistency is what brings the change.','When you plan your week, not when you feel motivated.','Choose three fixed times for this week.','Exercise and wellbeing'],
+['social','Be interested first','Ask, listen, then ask about the answer. Share something of your own after.','People who ask follow up questions are usually liked more, because attention feels like respect.','First meetings, dates and family dinners.','Prepare one follow up question for the next person you meet.','Follow up questions'],
+['social','Listen so they feel it','Say back the point in your own words, then ask did I get it.','Feeling understood lowers defense and makes honest talk possible.','When someone is upset or explains a problem.','In your next talk, repeat one sentence in your own words.','Active listening'],
+['social','Stories need a turn','Place, problem, turn. Leave out everything that does not serve the turn.','Listeners follow change. A clear turn gives them a reason to stay.','At dinners, in interviews and on stage.','Write a story from this week in three lines.','Narrative structure'],
+['social','Attraction without tricks','Show interest clearly, stay curious and take no for an answer the first time.','Mutual interest, warmth and shared experience matter more than tactics. Pressure destroys trust.','On dates and in early messages.','Write how you would invite someone in one clear, light sentence.','Reciprocity of liking'],
+['social','Repair beats being right','After a fight, make the first small move back: a kind word, an apology, a hand.','Lasting couples are not the ones who never fight. They repair early and often.','Within a day of any argument with someone close.','Is there one repair you owe. Write the first sentence.','Repair attempts in couples research'],
+['character','Assertive is the middle','Say what you think, feel or need, and leave room for the other person to do the same.','Passive hides you. Aggressive hides them. Assertive keeps both people in the room.','Whenever you catch yourself swallowing or exploding.','Rewrite one thing you swallowed this week as one calm sentence.','Assertiveness training'],
+['character','The three part sentence','When you do this, I feel this, I would like this.','It describes behavior and not character, so there is less to defend against.','For repeated small problems at work or at home.','Fill the three parts for one real situation.','Nonviolent communication'],
+['character','No is a full answer','Thank them, say no, stop. Offer another option only if you want to.','Long excuses invite negotiation. A short no is clearer and kinder for both.','Requests on your time, money or energy.','Say it aloud: thank you for asking, I cannot do that.','Boundary setting'],
+['character','Handling disrespect','Pause. Name it once. State what you want. If it goes on, leave.','Calm shows the behavior is the problem. Leaving protects you when words do not.','Jokes at your expense, raised voices, being interrupted. If you feel unsafe, leave first.','Prepare one sentence you can use next time.','De escalation'],
+['character','Integrity is a small habit','Promise less, write it down, do it, or say early that you cannot.','Trust is built from many small kept promises, including the ones you make to yourself.','Every time you hear yourself say sure.','List what you promised this week. Mark what is still open.','Trust building'],
+['direction','Make the start tiny','Shrink the habit to two minutes and attach it to something you already do.','A clear cue and an easy start need less willpower, so repetition can happen.','New habits and restarts after a break.','Finish this: after I blank, I will blank for two minutes.','Implementation intentions'],
+['direction','Discipline is design','Put the good thing in your way and the bad thing far away.','Your surroundings steer you more often than your intentions do.','Phone at night, food at home, gym clothes.','Move one object now that makes tomorrow easier.','Choice architecture'],
+['direction','Money gives you options','Know the four numbers: earn, spend, owe, keep. Keep something first.','Automatic saving removes a decision you would often lose at the end of the month.','On payday and once a month.','Write your best guess for the four numbers.','Automatic defaults'],
+['direction','Plan by weeks','Choose three outcomes for the week and give them hours. Let the rest fit around them.','People underestimate how long things take. Booked hours show the truth early.','The evening before your week starts.','Name your three outcomes for this week.','Planning fallacy'],
+['direction','Lead without a title','Say what we are trying to do, ask what people need, take the hard part, share the credit.','People follow those who give clarity and safety. Volume is not needed.','A stuck project, a family matter, a group trip.','Where are people waiting for someone to go first.','Psychological safety']
+].map((a,i)=>({id:'l'+i,d:a[0],t:a[1],what:a[2],why:a[3],when:a[4],tryit:a[5],src:a[6]}));
+
+/* dimension, title, moment, [response, kind, feedback] */
+const SCENES=[
+['mind','The public correction','Your manager points out your mistake in front of the whole team',[['You are right, I will fix it today and send an update','Steady','You keep your dignity by owning the fact. The room moves on quickly.'],['It was not only my fault','Defensive','Maybe true, but now everyone looks at blame. Share the context later in private.'],['Say nothing and avoid him all day','Withdrawn','Silence protects you for an hour and lets the story grow. One short sentence is enough.']]],
+['mind','Seen and not answered','You sent a message that matters. It was read hours ago and there is no reply',[['Send three more to be sure','Anxious','It relieves you for a minute and puts pressure on them.'],['Put the phone away and set a time to follow up once','Steady','You act on what you control and give them room.'],['Decide they do not respect you','Mind reading','You filled a gap with the harshest story. Look for two other explanations.']]],
+['presence','The first minute','You enter a room for an interview and feel your heart racing',[['Rush to the chair and start talking','Hurried','Speed shows nerves and leaves you no air.'],['Stop, breathe, greet each person, then sit','Grounded','Three seconds of calm set the tone for the whole meeting.'],['Apologize for being nervous','Shrinking','Honest, but it asks them to take care of you. Breathe first.']]],
+['presence','The comment on your clothes','Someone laughs at what you are wearing',[['I like it, and smile','At ease','You need no permission. The joke has nowhere to go.'],['Insult his clothes back','Aggressive','You win a second and give him control of your mood.'],['Go home and never wear it again','Approval seeking','One opinion made your decision. Ask if you like it.']]],
+['social','The quiet table','You sit next to someone new and the talk dies after two sentences',[['Take out your phone','Escape','Comfortable, and it tells them you are done.'],['Ask what brought you here, then ask about the answer','Curious','A simple open question gives them an easy way in.'],['Talk about yourself for five minutes','Performing','You fill the silence but they cannot join.']]],
+['social','A date says no to a second one','She writes that she enjoyed it but does not feel a match',[['Thank her for being honest and wish her well','Respectful','You accept it the first time. That is strength and it feels good later too.'],['Ask her to explain what you did wrong','Pressuring','She owes no reasons. Reflect on your own or with a friend.'],['Tell her she was not that special','Hurtful','Pain dressed as pride. It changes nothing except how you see yourself.']]],
+['character','The favor that keeps growing','A friend asks to borrow money again before he returned the last amount',[['Give it and stay angry','Passive','He learns it is fine. You pay twice, in money and in the friendship.'],['I cannot lend more until the first is settled. I still want to help you plan','Assertive','Clear on the money and warm to the person.'],['Tell the whole group what he owes','Aggressive','You may be right and still break the trust.']]],
+['character','The raised voice','Someone starts shouting at you in an argument',[['Shout louder','Aggressive','Now nobody hears anything.'],['I want to solve this. I will talk when we are both calm, then step away','Boundary','You name what you need and you protect both of you. If you feel unsafe, leave right away.'],['Agree to everything so it ends','Appeasing','Peace for tonight and resentment tomorrow.']]],
+['direction','The free evening','You planned to work on your goal but friends call you out',[['Go, and feel guilty all night','Split','You are in neither place.'],['Work one hour first, then join them','Designed','You keep your word and your friends.'],['Refuse everyone every time','Rigid','Discipline that costs all your people rarely lasts.']]],
+['direction','The missed week','You skipped your habit for seven days',[['Start again tomorrow with the two minute version','Restart','Small and soon beats big and later.'],['Wait for the first of the month','Delay','A clean date feels good and changes nothing.'],['Double everything to make up','Overcorrect','Punishment makes the habit heavier. Return to the easy start.']]]
+].map((a,i)=>({id:'s'+i,d:a[0],t:a[1],m:a[2],r:a[3]}));
+
+const TRIG=['Bored','Stressed','Tired','With friends','Alone at night','No plan'];
+
+/* a small starter list so the learning section works before any upload */
+const STARTER={id:'starter',type:'words',title:'Everyday work English',from:'English',to:'Arabic',starter:true,words:`achieve|يحقق
+agree|يوافق
+available|متاح
+avoid|يتجنب
+aware|مدرك
+benefit|فائدة
+budget|ميزانية
+challenge|تحدي
+choice|اختيار
+clarify|يوضح
+compare|يقارن
+confident|واثق
+consider|يأخذ في الاعتبار
+create|ينشئ
+deadline|موعد نهائي
+decision|قرار
+deliver|يسلّم
+describe|يصف
+detail|تفصيل
+develop|يطوّر
+discuss|يناقش
+effort|مجهود
+encourage|يشجع
+estimate|يقدّر
+evidence|دليل
+expect|يتوقع
+explain|يشرح
+feature|ميزة
+feedback|ملاحظات
+flexible|مرن
+focus|تركيز
+growth|نمو
+honest|صادق
+improve|يحسّن
+include|يشمل
+increase|يزيد
+issue|مشكلة
+knowledge|معرفة
+manage|يدير
+meeting|اجتماع
+mistake|خطأ
+negotiate|يتفاوض
+opinion|رأي
+opportunity|فرصة
+patient|صبور
+persuade|يقنع
+postpone|يؤجل
+priority|أولوية
+progress|تقدم
+purpose|هدف
+quality|جودة
+reliable|يمكن الاعتماد عليه
+request|طلب
+require|يتطلب
+responsible|مسؤول
+schedule|جدول زمني
+skill|مهارة
+solution|حل
+suggest|يقترح
+support|دعم`.split('\n').map(l=>l.split('|'))};

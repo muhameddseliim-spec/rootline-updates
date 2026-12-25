@@ -1,0 +1,13 @@
+/* Take everything with you: copy it here, paste it in the iPhone app (or the other way round).
+ The newer record always wins, so pasting twice is safe. */
+const Move={
+ async pack(){const lists={},texts={};for(const c of COLS)lists[c]=S[c];for(const it of all('items'))for(let n=0;n<Math.ceil((it.n||0)/10);n++){const p=await Texts.get(it,n).catch(()=>null);if(p)texts[it.id+'c'+n]=p}return JSON.stringify({app:'rootline',v:1,lists,texts})},
+ async take(raw){let d;try{d=JSON.parse(raw)}catch(e){throw'This is not Rootline data. Copy it again from Settings'}if(d?.app!=='rootline'||typeof d.lists!=='object')throw'This is not Rootline data. Copy it again from Settings';
+  for(const c of COLS){const L0=Array.isArray(d.lists[c])?d.lists[c]:[];mergeIn(c,L0.map(r=>({data:()=>r})));ls.set('rl.'+c,S[c]);push(c)}
+  for(const k in d.texts||{}){const m=k.match(/^(.+)c(\d+)$/),it=m&&rec('items',m[1]);if(it&&Array.isArray(d.texts[k]))await Texts.put(it,+m[2],d.texts[k]).catch(()=>{})}}
+};
+Panes.move=st=>{const app=!!self.Native;return{body:[h('h2',{},'Move my data'),h('p',{class:'say'},app?'Open Rootline in Claude, copy your data from Settings there, then paste it here':'Copy it here, then paste it in the iPhone app under Settings'),
+ h('div',{class:'btns'},(app?alt:main)(st.busy?'Getting it ready':'Copy my data',async()=>{if(st.busy)return;st.busy=1;draw();const t=await Move.pack();st.busy=0;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}st.out=ok?'':t;draw();if(ok)toast('Copied. Paste it in the other one')})),
+ st.out&&[h('p',{class:'say',style:'margin-top:16px'},'Select all of this and copy it'),(()=>{const a=h('textarea',{rows:4,readonly:true,'aria-label':'My data'});a.value=st.out;a.onfocus=()=>a.select();return a})()],
+ h('div',{class:'lbl',style:'margin-top:28px'},'Bring data in'),(()=>{const a=h('textarea',{id:'f_in',rows:4,placeholder:'Paste here','aria-label':'Paste my data',autocomplete:'off'});a.value=st.raw||'';a.oninput=()=>st.raw=a.value;return a})(),st.err&&h('p',{class:'quote',role:'alert'},st.err),
+ h('div',{class:'btns'},(app?main:alt)('Bring it in',async()=>{if(!(st.raw||'').trim())return $('f_in').focus();try{await Move.take(st.raw.trim());st.raw=st.err='';document.body.classList.remove('boot');if(view==='home')tab='home';closeAll();show(true);toast('Everything is here')}catch(e){st.err=String(e.message||e);draw()}}))]}};

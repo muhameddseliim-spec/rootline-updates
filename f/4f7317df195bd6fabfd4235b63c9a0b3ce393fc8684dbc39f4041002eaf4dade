@@ -1,0 +1,40 @@
+/* The Goals page: one button to add, then the same goals as a map or in writing.
+ Every next step stays inside its goal so it always says what it is for. */
+const DEMO={id:'demo',hue:HUES[0],created:0,nodes:[{id:'g0',p:null,kind:'goal',text:'Your goal',done:0},{id:'g1',p:'g0',text:'What blocks it',done:0},{id:'g2',p:'g0',text:'A blocker you cleared',done:1},{id:'g4',p:'g1',kind:'step',text:'One small step for today',done:0}]};
+const gUp=(g,n)=>{const a=[n];while(n&&n.p){n=g.nodes.find(m=>m.id===n.p);if(n)a.push(n)}return a};
+const gKind=n=>!n.p?'Goal':n.kind==='step'?'Step':'Blocker';
+const gWord=(g,n,s)=>s==='done'?(n.p?'Cleared':'Reached'):s==='ready'?'Do this now':s==='check'?'Solved now?':s==='dig'?'Needs a step':n.p?'Still in the way':'';
+
+/* view one: the visual map */
+function gMap(g,nx,demo){const open=n=>demo?null:openGoal(n.id),K=n=>Goals.kids(g,n.id),lit=new Set(nx?gUp(g,nx).map(n=>n.id):[]),CW=136,RW=212,GP=14,RH=152,at={};let deep=0;
+ const size=(n,d)=>{deep=Math.max(deep,d);const k=K(n),w=Math.max(n.p?CW:RW,k.reduce((s,c)=>s+size(c,d+1),0)+GP*Math.max(0,k.length-1));at[n.id]={w,d};return w};
+ const root=Goals.top0(g),W0=size(root,0),put=(n,l)=>{const a=at[n.id],k=K(n),sum=k.reduce((s,c)=>s+at[c.id].w,0)+GP*Math.max(0,k.length-1);a.x=l+a.w/2;a.y=a.d*RH;let q=l+(a.w-sum)/2;k.forEach(c=>{put(c,q);q+=at[c.id].w+GP})};put(root,0);
+ const HT=108,H0=deep*RH+HT+6;let s='';
+ for(const n of g.nodes)if(n.p&&at[n.id]&&at[n.p]){const a=at[n.id],b=at[n.p],y0=a.y,y1=b.y+HT,m=(y0+y1)/2,p=`M${a.x} ${y0}C${a.x} ${m} ${b.x} ${m} ${b.x} ${y1}`,on=lit.has(n.id),dn=Goals.state(g,n)==='done';
+  s+=on?`<path d="${p}" class="gl"/><path d="${p}" class="ln on"/><path d="${p}" class="fl"/>`:`<path d="${p}" class="ln${dn?' dn':''}"/>`}
+ const box=h('div',{class:'gmap',role:'group','aria-label':'Map of '+root.text},h('div',{class:'gin',style:`width:${W0}px;height:${H0}px`},h('i',{svg:`<svg width="${W0}" height="${H0}" viewBox="0 0 ${W0} ${H0}" aria-hidden="true">${s}</svg>`}),
+  g.nodes.filter(n=>at[n.id]).map(n=>{const a=at[n.id],st=Goals.state(g,n),w=n.p?CW:RW,[c,t]=Goals.tally(g);return h(demo?'div':'button',{class:'gn '+st+(n.p?'':' root')+(lit.has(n.id)?' lit':'')+(n===nx?' nx':''),style:`left:${a.x-w/2}px;top:${a.y}px;width:${w}px;height:${HT}px`,on:demo?null:()=>open(n)},h('small',{class:'k'},n.p?gKind(n):'Goal'+(t?', '+c+' of '+t+' cleared':'')),ut('b','',n.text),n.p&&h('small',{class:'w'},gWord(g,n,st)))})));
+ const rx=at[root.id].x,sx=nx&&at[nx.id]?at[nx.id].x:rx;requestAnimationFrame(()=>{if(!box.isConnected)return;const v=box.clientWidth,keep=v/2-CW/2-20;if(box.scrollWidth>v+2)box.classList.add('wide');box.scrollLeft=16+Math.max(sx-keep,Math.min(sx+keep,rx))-v/2});
+ let x0=null,l0=0,mv=false;box.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&!e.button){x0=e.clientX;l0=box.scrollLeft;mv=false}});box.addEventListener('pointermove',e=>{if(x0===null)return;if(Math.abs(e.clientX-x0)>6)mv=true;if(mv)box.scrollLeft=l0-(e.clientX-x0)});for(const k of['pointerup','pointerleave','pointercancel'])box.addEventListener(k,()=>{x0=null});box.addEventListener('click',e=>{if(mv){mv=false;e.preventDefault();e.stopPropagation()}},true);return box}
+
+/* view two: the same thing in writing */
+function gText(g,nx,demo){const root=Goals.top0(g),out=[];(function walk(n,d){for(const c of Goals.kids(g,n.id)){const s=Goals.state(g,c),dn=s==='done';
+  out.push(h('div',{class:'gt '+s+(c===nx?' nx':''),style:`--d:${Math.min(d,5)}`},c.kind==='step'&&!dn&&!demo?h('button',{class:'dot','aria-label':'I did it, '+c.text,on:()=>gDone(c)},h('i')):h('span',{class:'dot'},h('i',dn?{svg:TICK}:{})),
+   h('button',{class:'tx',on:()=>openGoal(c.id)},h('small',{},c.kind==='step'?'Step':d?'Because':'What blocks it'),ut('b','',c.text)),h('small',{class:'w'},gWord(g,c,s))));walk(c,d+1)}})(root,0);
+ return h('div',{class:'gtx'},out.length?out:h('p',{class:'say'},'Nothing written yet. Start with what blocks it'))}
+
+const gDone=n=>{Goals.finish(n.id);render()};
+/* the next step, always with the reason next to it */
+function gNext(g,m){const n=m.n,root=!n.p,p=n.p&&g.nodes.find(x=>x.id===n.p),re=t=>()=>openGoal(n.id,t);
+ const[lab,why,act]={ready:['Do this next',p?['To get past ',ut('bdi','',p.text)]:'',[main('I did it',()=>gDone(n))]],
+  check:[root?'Did you reach this goal':'Is this solved now','Everything under it is cleared',[main('Yes',()=>gDone(n)),alt('Not yet',re('block'))]],
+  dig:[root?'Start here':'This blocker needs a step',root?'Write what stands in your way':'Say what you can do, or what is behind it',[main(root?'Add what blocks it':'Break it down',re(root?'block':'can'))]]}[m.s];
+ return h('div',{class:'gnx'},h('small',{},lab),(m.s!=='dig'||!root)&&ut('b','',n.text),why&&h('p',{},why),h('div',{class:'btns'+(act.length>1?' two':'')},act))}
+
+function goalsPage(){const L0=Goals.live(),open=L0.filter(g=>!Goals.top0(g).done),won=L0.filter(g=>Goals.top0(g).done),nh=H.list('goals'),v=me().gview||'map',add=()=>{go('goals/map');Goals.add()};
+ const one=(g,demo)=>{const m=demo?{n:g.nodes[3]}:Goals.moves(g)[0],[a,b]=Goals.tally(g);return h('section',{class:'gc'+(demo?' demo':''),style:'--hue:'+g.hue},v==='text'&&h('div',{class:'ghd'},h('span',{class:'tb',svg:tube(a?[[g.hue,g.hue==='#7ce0ff'?'#1e8fff':g.hue,a]]:[],Math.max(1,b))}),h(demo?'div':'button',{class:'tx',on:demo?null:()=>openGoal(Goals.top0(g).id)},h('small',{},'Goal'),ut('h2','',Goals.top0(g).text),h('small',{},b?a+' of '+b+' cleared':'Not explored yet'))),v==='map'?gMap(g,m?.n,demo):gText(g,m?.n,demo),!demo&&m&&gNext(g,m))};
+ return[hero('h_goals','Goals','Clear what blocks you step by step',main('Add a goal',add)),
+ h('div',{class:'gbar'},h('div',{class:'seg',role:'group','aria-label':'How to see your goals'},[['map','Map'],['text','Written']].map(([k,t])=>h('button',{'aria-pressed':String(v===k),on:()=>{save('me',{...me(),gview:k});render()}},t))),open.length>0&&h('button',{class:'ico','aria-label':'Open the full map',on:()=>{go('goals/map');Goals.scope(open.length>1?'all':open[0].id)},svg:'<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'})),
+ open.length?open.map(g=>one(g)):won.length?null:[h('p',{class:'say',style:'margin-top:14px'},'This is how a goal looks once you add it'),one(DEMO,true)],
+ won.length>0&&[h('h3',{},'Reached'),h('div',{class:'prows'},won.map(g=>h('button',{class:'prow',on:()=>{go('goals/map');Goals.scope(g.id)}},ring(1,g.hue,52),h('span',{},ut('b','',Goals.top0(g).text),h('small',{},nice(dk(Goals.top0(g).done)))),h('span',{class:'i',svg:GO}))))],
+ h('div',{class:'prows',style:'margin-top:22px'},prow('s_grow','Habits',nh.length?nh.filter(x=>H.done(x,today())).length+' of '+nh.length+' done today':'The daily work behind your goals',()=>go('goals/habits')))]}

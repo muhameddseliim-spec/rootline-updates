@@ -1,0 +1,62 @@
+/* Habits live inside Goals, Prime and Learn. Same engine, each section shows only its own.
+ good: log[day] = amount reached. bad: log[day] = 1 held, -1 slipped, trig[day] = why. */
+const HI={goals:{good:[['Deep work',1,'times'],['Plan tomorrow',1,'times'],['One hour on my goal',60,'minutes'],['Review my goals',1,'times']],bad:[['Endless scrolling','Open my next move for two minutes'],['Working past midnight','Write tomorrow in three lines and stop'],['Saying yes to everything','Say let me check first']]},
+ within:{good:[['Train',1,'times'],['Pray on time',5,'times'],['Drink water',8,'glasses'],['Sleep before midnight',1,'times'],['Walk',20,'minutes'],['Skin care',1,'times']],bad:[['Smoking','Drink water and walk for three minutes'],['Phone in bed','Put it to charge in another room'],['Junk food','Eat something with protein first'],['Late nights','Dim the lights at eleven'],['Biting nails','Hold something in your hand']]},
+ learn:{good:[['Read',10,'pages'],['Practice English',15,'minutes'],['Review my words',10,'words'],['Write one thing I learned',1,'times']],bad:[['Videos while studying','Close the tab and set ten minutes'],['Skipping practice','Do one question only']]}};
+const H={
+ count:x=>(x.target||1)>1&&x.target<=12&&/times|glasses/.test(x.unit), // small counts go up one tap at a time
+ list:s=>all('habits').filter(x=>!s||secOf(x)===s).sort((a,b)=>(a.kind==='bad')-(b.kind==='bad')||a.created-b.created),
+ pic:x=>x.kind==='bad'?'s_break':'s_grow',
+ due:(x,d)=>d>=dk(x.created)&&(x.kind==='bad'||x.days.includes(pd(d).getDay())),
+ done:(x,d)=>x.kind==='bad'?x.log[d]===1:(x.log[d]||0)>=(x.target||1),
+ run(x){if(x.kind==='bad'){const s=Object.keys(x.log).filter(d=>x.log[d]<0).sort().pop();return s?gap(s,today()):gap(dk(x.created),today())+(H.done(x,today())?1:0)}
+  let d=today(),n=0;const first=[dk(x.created),...Object.keys(x.log)].sort()[0];if(!H.done(x,d))d=addD(d,-1);while(d>=first){if(H.done(x,d))n++;else if(H.due(x,d))break;d=addD(d,-1)}return n},
+ best(x){const ds=Object.keys(x.log).sort();if(!ds.length)return 0;let n=0,m=0;for(let d=ds[0];d<=today();d=addD(d,1)){if(H.done(x,d))n++;else if(x.kind==='bad'?x.log[d]<0:H.due(x,d)&&d<today())n=0;m=Math.max(m,n)}return Math.max(m,x.kind==='bad'?0:H.run(x))},
+ rate(x,a,b){let n=0,k=0;const first=[dk(x.created),...Object.keys(x.log)].sort()[0];for(let d=a>first?a:first;d<=b&&d<=today();d=addD(d,1)){const v=x.log[d];if(x.kind==='bad'){if(v){n++;if(v>0)k++}}else if(H.due(x,d)||H.done(x,d)){if(d===today()&&!H.done(x,d))continue;n++;if(H.done(x,d))k++}}return n?{p:k/n,k,n}:null},
+ tap(x,d=today()){const was=clone(x);
+  if(x.kind==='bad'){if(!x.log[d])x.log[d]=1;else if(x.log[d]>0)delete x.log[d];else return pane('slip',{id:x.id,d});}
+  else{const t=x.target||1,v=x.log[d]||0;if(v>=t)delete x.log[d];else x.log[d]=H.count(x)?v+1:t}
+  save('habits',x);refresh();if(H.done(x,d)&&d===today())toast(x.kind==='bad'?'Held today':'Done today',()=>{save('habits',was);refresh()})},
+ word:x=>{const n=H.run(x);return x.kind==='bad'?(n?plural(n,'day')+' free':'Day one'):n?plural(n,'day')+' in a row':'Not started'},
+ sub(x){const t=x.target||1;return x.kind==='bad'?(x.swap?'Instead '+x.swap.charAt(0).toLowerCase()+x.swap.slice(1):'Hold the line today'):t>1?(H.count(x)?(x.log[today()]||0)+' of ':'')+t+' '+x.unit:x.cue?'After '+x.cue:H.word(x)}
+};
+const refresh=()=>stack.length?draw():render();
+const newHabit=(s,kind)=>pane('habit',{sec:s,kind,days:[0,1,2,3,4,5,6],target:1,unit:'times'});
+const ckB=(on,label,act,c)=>h('button',{class:'ck'+(on?' on':''),style:c&&'--c:'+c,'aria-label':label,'aria-pressed':String(!!on),on:act},h('i',on?{svg:TICK}:{}));
+
+function habitsPage(s){const add=k=>newHabit(s,k);return[head('Habits for '+SEC[s].n),tracker(s),h('div',{class:'tiles',style:'margin-top:22px'},tile('s_grow','Build one','Small and daily',()=>add('good')),tile('s_break','Drop one','Swap it for better',()=>add('bad')))]}
+
+const HK={good:'Build a good one',bad:'Drop a bad one'};
+Panes.habit=st=>{const bad=st.kind==='bad',ideas=HI[st.sec][st.kind];const go1=()=>{const name=(st.name||'').trim();if(!name)return $('f_name').focus();const old=st.id&&rec('habits',st.id);
+  const x={...(old||{id:uid(),created:Date.now(),log:{},trig:{}}),name,sec:st.sec,kind:st.kind,days:st.days.length?st.days:[0,1,2,3,4,5,6],target:bad?1:Math.max(1,Math.min(999,parseInt(st.target)||1)),unit:st.unit||'times',cue:(st.cue||'').trim(),swap:(st.swap||'').trim()};save('habits',x);st.id?back():closeAll();toast(old?'Saved':'Added. It is on your Today')};
+ return{s:st.sec,body:[pic(bad?'s_break':'s_grow','mid'),h('h2',{},st.id?'Edit habit':bad?'What do you want to drop':'What do you want to build'),
+ st.pick&&[pickOne([['good','Build'],['bad','Drop']],st.kind,v=>{st.kind=v;st.name=st.swap='';draw()}),h('div',{class:'lbl'},'Where it belongs'),pickOne(SORD.map(q=>[q,SEC[q].n]),st.sec,v=>{st.sec=v;st.name=st.swap='';draw()}),h('div',{class:'lbl'},'Ideas')],
+ !st.id&&h('div',{class:'chips'},ideas.map(i=>h('button',{'aria-pressed':String(st.name===i[0]),on:()=>{st.name=i[0];if(bad)st.swap=i[1];else{st.target=i[1];st.unit=i[2]}draw()}},i[0]))),
+ h('label',{class:'lbl',for:'f_name'},st.id?'Name':'Or write your own'),field(st,'name',{ph:ideas[0][0],max:60}),
+ bad?[h('label',{class:'lbl',for:'f_swap'},'What will you do instead'),field(st,'swap',{ph:ideas[0][1],max:90})]
+ :st.more||st.id?[h('div',{class:'lbl'},'How much each day'),h('div',{class:'two',style:'display:grid;gap:8px'},field(st,'target',{type:'text',mode:'numeric',max:3,label:'Amount'}),(()=>{const s=h('select',{id:'f_unit','aria-label':'Unit'},['times','minutes','pages','glasses','words'].map(u=>h('option',{value:u,selected:u===st.unit},u)));s.onchange=()=>st.unit=s.value;return s})()),
+  h('div',{class:'lbl'},'Which days'),h('div',{class:'chips'},Array.from({length:7},(_,i)=>(i+WS)%7).map(d=>h('button',{'aria-pressed':String(st.days.includes(d)),'aria-label':DL[d],on:()=>{st.days=st.days.includes(d)?st.days.filter(e=>e!==d):[...st.days,d];draw()}},DL[d].slice(0,3)))),
+  h('label',{class:'lbl',for:'f_cue'},'Right after what',h('small',{},'Optional')),field(st,'cue',{ph:'my morning coffee',max:60})]
+ :h('button',{class:'txt',style:'padding:0;margin-top:10px',on:()=>{st.more=1;draw()}},'Set amount, days and reminder moment'),
+ st.id&&[h('div',{class:'lbl'},'Section'),pickOne(SORD.map(s=>[s,SEC[s].n]),st.sec,v=>{st.sec=v;draw()})],
+ h('div',{class:'btns'},main(st.id?'Save':'Add habit',go1))]}};
+
+Panes.habitView=st=>{const x=rec('habits',st.id);if(!x)return null;const s=secOf(x),m=st.m||today().slice(0,7),first=m+'-01',lead=(pd(first).getDay()-WS+7)%7,n=new Date(+m.slice(0,4),+m.slice(5),0).getDate(),bad=x.kind==='bad';const r=H.rate(x,addD(today(),-29),today());const mv=k=>{const d=pd(first);d.setMonth(d.getMonth()+k);st.m=dk(d).slice(0,7);draw()};
+ const tr={};Object.values(x.trig||{}).forEach(t=>tr[t]=(tr[t]||0)+1);const trs=Object.entries(tr).sort((a,b)=>b[1]-a[1]);const urges=all('days').flatMap(d=>Object.values(d.ev)).filter(e=>e&&e.k==='urge'&&e.ref===x.id).length,ok=H.done(x,today());
+ return{s,body:[pic(H.pic(x),'mid'),ut('h2','',x.name),ut('p','say',H.sub(x)),
+ h('div',{class:'btns'+(bad?' two':'')},bad?[main('I feel the urge',()=>pane('urge',{id:x.id,t0:0})),alt(x.log[today()]<0?'Change the slip':'I slipped',()=>pane('slip',{id:x.id,d:today()}))]:main(ok?'Done today':H.count(x)?'Add one, '+(x.log[today()]||0)+' of '+x.target:'I did it today',()=>H.tap(x))),
+ h('div',{class:'nums'},[[H.run(x),bad?'days free':'day run'],[H.best(x),'best run'],[r?Math.round(r.p*100)+'%':'New',bad?'held of marked days':'kept in 30 days']].map(a=>h('div',{},h('b',{},String(a[0])),h('span',{},a[1])))),
+ h('div',{class:'per',style:'margin-top:26px'},h('button',{class:'ico','aria-label':'Previous month',svg:BACK,on:()=>mv(-1)}),h('b',{},nice(first,{month:'long',year:'numeric'})),(()=>{const b=h('button',{class:'ico','aria-label':'Next month',svg:GO,on:()=>mv(1)});b.disabled=m>=today().slice(0,7);return b})()),
+ h('div',{class:'cal'},Array.from({length:7},(_,i)=>h('span',{class:'hd0'},DN[(i+WS)%7])),Array.from({length:lead},()=>h('i')),Array.from({length:n},(_,i)=>{const d=m+'-'+String(i+1).padStart(2,'0'),v=x.log[d],c=H.done(x,d)?'on':v<0?'slip':v?'part':'';return d>today()?h('span',{class:'no'},String(i+1)):h('button',{class:c,on:()=>H.tap(x,d),'aria-label':nice(d)+(c==='on'?' done':c==='slip'?' slipped':'')},String(i+1))})),
+ h('p',{class:'say',style:'margin-top:12px'},'Tap a day to change it'),
+ bad&&trs.length>0&&[h('h3',{},'What comes before a slip'),trs.map(([t,c])=>h('div',{class:'rowb'},h('span',{},t),bar(c/trs[0][1],SEC[s].k),h('small',{},plural(c,'time'))))],
+ bad&&urges>0&&h('p',{class:'say',style:'margin-top:16px'},'You let '+plural(urges,'urge')+' pass'),
+ h('div',{class:'btns two'},alt('Edit',()=>pane('habit',{...clone(x),sec:s,target:String(x.target)})),alt('Delete',()=>{const was=clone(x);drop('habits',x.id);closeAll();toast('Habit deleted',()=>{save('habits',was);render()})}))]}};
+
+let airT;
+Panes.urge=st=>{const x=rec('habits',st.id);if(!x)return null;clearInterval(airT);const left=()=>Math.max(0,60-Math.floor((Date.now()-st.t0)/1000));if(!st.t0)st.t0=Date.now();const num=h('div',{id:'air',role:'timer'},String(left()));
+ airT=setInterval(()=>{if(!num.isConnected)return clearInterval(airT);const n=left();num.textContent=n||'Good';if(!n)clearInterval(airT)},500);
+ return{s:secOf(x),body:[h('h2',{},'Let it rise and pass'),h('p',{class:'say'},'Breathe in as the circle grows and out as it shrinks'),num,x.swap&&h('p',{class:'quote',dir:'auto'},'Now do this. '+x.swap),
+ h('div',{class:'btns'},main('It passed',()=>{log(secOf(x),'urge',{ref:x.id,l:x.name});if(!x.log[today()]){x.log[today()]=1;save('habits',x)}closeAll();toast('That one is yours')}),alt('I slipped',()=>pane('slip',{id:x.id,d:today()},true)))]}};
+Panes.slip=st=>{const x=rec('habits',st.id);if(!x)return null;const set=v=>{x.log[st.d]=-1;(x.trig||={})[st.d]=v;save('habits',x);back();toast('Noted. Tomorrow is open')};
+ return{s:secOf(x),body:[h('h2',{},'What was going on'),h('p',{class:'say'},'One slip is a clue and not a verdict. Your best run stays'),h('div',{class:'opts'},TRIG.map(t=>h('button',{on:()=>set(t),'aria-pressed':String(x.trig?.[st.d]===t)},t))),x.log[st.d]<0&&h('div',{class:'btns'},alt('It was not a slip',()=>{delete x.log[st.d];delete x.trig?.[st.d];save('habits',x);back()}))]}};

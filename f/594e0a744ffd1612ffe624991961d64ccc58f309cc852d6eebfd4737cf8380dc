@@ -1,0 +1,183 @@
+/* The goal map. Kept in its own scope. */
+(()=>{
+/* ---------- data: one record per goal, nodes[0] is the goal itself ---------- */
+const goals=S.goals;let scope='all',pick=0,sheet=null,draft='',on=false;
+const live=()=>goals.filter(g=>!g.deleted&&g.nodes).sort((a,b)=>a.created-b.created);
+const goalOf=id=>goals.find(g=>!g.deleted&&g.nodes.some(n=>n.id===id));
+const get=id=>{const g=goalOf(id);return g&&g.nodes.find(n=>n.id===id)};
+const kids=(g,id)=>g.nodes.filter(n=>n.p===id);
+const top0=g=>g.nodes[0];
+const up=(g,n)=>{const a=[n];while(n&&n.p){n=g.nodes.find(m=>m.id===n.p);if(n)a.push(n)}return a};
+const cleared=(g,n)=>up(g,n).some(m=>m.done);
+function state(g,n){if(cleared(g,n))return'done';const k=kids(g,n.id);if(k.some(c=>!c.done))return'blocked';if(n.kind==='step')return'ready';return k.length?'check':'dig'}
+const RANK={check:0,ready:1,dig:2};
+function moves(g){const out=[];(function walk(n){if(n.done)return;const s=state(g,n);if(s!=='blocked')out.push({g,n,s});kids(g,n.id).forEach(walk)})(top0(g));return out.sort((a,b)=>RANK[a.s]-RANK[b.s])}
+function allMoves(){if(scope!=='all'){const g=goals.find(g=>g.id===scope&&!g.deleted);return g?moves(g):[]}const m=live().map(moves);return[...m.map(a=>a[0]).filter(Boolean),...m.flatMap(a=>a.slice(1))]}
+const tally=g=>{const r=g.nodes.slice(1);return[r.filter(n=>cleared(g,n)).length,r.length]};
+const say=(g,n)=>{const s=state(g,n);if(!n.p){const[a,b]=tally(g);return n.done?'Reached':b?a+' of '+b+' cleared':'Dig deeper'}
+ return s==='blocked'?'Blocked by '+kids(g,n.id).filter(c=>!c.done).length:{done:'Cleared',ready:'Do this now',check:'Check this',dig:'Dig deeper'}[s]};
+
+function touch(g){save('goals',g);sync()}
+function addGoal(text){const id=uid(),g={id,hue:HUES[goals.length%HUES.length],created:Date.now(),nodes:[{id:id+'r',p:null,kind:'goal',text,done:0}]};scope=id;pick=0;touch(g);return g}
+function addNode(p,text,kind='block'){const g=goalOf(p),n={id:uid(),p,kind,text,done:0};up(g,get(p)).forEach(m=>m.done=0);g.nodes.push(n);touch(g);return n}
+function remove(id){const g=goalOf(id),n=get(id),was=JSON.stringify(g);
+ if(!n.p){drop('goals',g.id);if(scope===g.id)scope='all';sync()}
+ else{const gone=new Set([id]);for(let more=1;more;){more=0;g.nodes.forEach(m=>{if(gone.has(m.p)&&!gone.has(m.id)){gone.add(m.id);more=1}})}g.nodes=g.nodes.filter(m=>!gone.has(m.id));touch(g)}
+ toast('Deleted',()=>restore(was))}
+function restore(was){const o=JSON.parse(was);touch(o);if(!on)return render();open(null);focus(o.nodes[0].id)}
+
+/* ---------- map: tree layout with springs ---------- */
+const stage=$('stage'),world=$('world'),cv=$('cv'),cx=cv.getContext('2d');
+const V=new Map();let W=0,H=0,need=60;
+const cam={x:0,y:0,z:.9},aim={x:0,y:0,z:.9},mid={x:0,y:0,ty:0};let follow=null,lit=new Set();
+const GHOST={id:'ghost',ghost:true,hue:HUES[0],created:0,nodes:[{id:'g0',p:null,kind:'goal',text:'Your goal',done:0},{id:'g1',p:'g0',text:'What blocks it',done:0},{id:'g2',p:'g0',text:'Already cleared',done:1},{id:'g3',p:'g1',text:'What blocks that',done:0},{id:'g4',p:'g3',kind:'step',text:'The step you can take today',done:0}]};
+const shown=()=>{const l=live();return l.length?l:[GHOST]};
+function sync(){if(!on)return;need=90;const list=shown(),seen=new Set();
+ for(const g of list)for(const n of g.nodes){seen.add(n.id);let v=V.get(n.id);
+  if(!v){const el=h('button',{'data-id':n.id},h('b',{dir:'auto'}),h('small'));const p=n.p&&V.get(n.p);v={el,x:p?p.x:null,y:p?p.y:0,a:0};V.set(n.id,v);world.append(el);if(g.ghost)el.tabIndex=-1}
+  v.g=g;v.n=n;v.s=state(g,n);const c='node '+(n.p?'':'goal ')+v.s+(scope!=='all'&&scope!==g.id?' off':'');if(v.el.className!==c)v.el.className=c;
+  v.el.style.setProperty('--hue',g.hue);const[b,s]=v.el.children;if(b.textContent!==n.text)b.textContent=n.text;const t=g.ghost?'':say(g,n);if(s.textContent!==t)s.textContent=t}
+ for(const[id,v]of V)if(!seen.has(id)){v.el.remove();V.delete(id)}
+ layout();chips();dock();light()}
+function layout(){let left=0;for(const g of shown()){const size=n=>{const k=kids(g,n.id);V.get(n.id).h=V.get(n.id).el.offsetHeight;return V.get(n.id).w=Math.max(n.p?166:240,k.reduce((s,c)=>s+size(c),0))};
+  const put=(n,l,y)=>{const v=V.get(n.id),k=kids(g,n.id);let sum=k.reduce((s,c)=>s+V.get(c.id).w,0),q=l+(v.w-sum)/2;v.tx=l+v.w/2;v.ty=y;if(v.x==null){v.x=v.tx;v.y=y}
+   const base=y+v.h-4;k.forEach((c,i)=>{put(c,q,base+92+(k.length>1?(i%2)*30:0));q+=V.get(c.id).w})};
+  const w=size(top0(g));put(top0(g),left,0);left+=w+90}}
+function light(){lit=new Set();const add=(g,n)=>up(g,n).forEach(m=>lit.add(m.id));
+ if(!live().length)return add(GHOST,GHOST.nodes[4]);
+ const s=sheet?.id&&get(sheet.id);if(s)return add(goalOf(s.id),s);
+ if(scope==='all'){const m=allMoves(),c=m[pick%m.length];live().forEach(g=>{const q=c?.g===g?c:moves(g)[0];q&&add(g,q.n)})}
+ else{const m=allMoves(),c=m[pick%m.length];c&&add(c.g,c.n)}}
+function free(){const p=sheet?$('sheet'):$('dock'),t=70,b=p.hidden?H-90:p.parentNode.getBoundingClientRect().top;document.body.classList.toggle('sheeted',!!sheet);mid.x=W/2;mid.ty=Math.max(t+60,(t+b)/2);$('fit').style.bottom=(H-b+12)+'px';if(on)$('toast').style.bottom=(H-b+12)+'px';$('fit').hidden=!!sheet||!live().length;return Math.max(120,b-t)}
+function focus(id,z){const v=V.get(id);if(!v)return;const room=free();follow=id;aim.z=z||Math.min(1.05,Math.max(.8,aim.z));aim.x=v.tx;aim.y=v.ty+(v.h||0)/2-(sheet&&v.n.p?50:20);if(room<260)aim.z=Math.min(aim.z,.8);need=90}
+function fit(list){const room=free();let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const v of V.values())if(!list||list.includes(v.g)){const w=v.n.p?75:115;a=Math.min(a,v.tx-w);b=Math.max(b,v.tx+w);c=Math.min(c,v.ty-44);d=Math.max(d,v.ty+v.h-20)}
+ follow=null;aim.z=Math.max(.2,Math.min(1.05,(W-32)/(b-a),(room-20)/(d-c)));aim.x=(a+b)/2;aim.y=(c+d)/2;need=90}
+function home(){const l=live();if(!l.length)return fit();const list=scope==='all'?l:l.filter(g=>g.id===scope);fit(list);if(aim.z<(list.length>1?.45:.55)&&(scope!=='all'||list.length===1)){const m=allMoves()[0];focus(m?m.n.id:top0(list[0]).id,.85)}}
+
+/* ---------- drawing ---------- */
+const dust=Array.from({length:70},()=>[Math.random(),Math.random(),.15+Math.random()*.5]);
+let pulses=[];
+const bez=(a,b,c,d,t)=>{const u=1-t;return u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*d};
+function rgba(hex,a){const n=parseInt(hex.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`}
+function edge(v,p,T,s){ // a bundle of fibres that part and meet again
+ const x0=v.x,y0=v.y-12,x3=p.x,y3=p.y+p.h*(p.n.p||cam.z>=.6?1:Math.min(1.6,.6/cam.z)),dy=Math.max(24,(y0-y3)*.55);
+ const at=(t,k)=>{const e=Math.sin(Math.PI*t),o=k==null?0:e*Math.sin(t*4.2+T*.7+k*1.7+v.seed)*(3+k*2.6)*s;return[bez(x0,x0,x3,x3,t)+o,bez(y0,y0-dy,y3+dy,y3,t)]};return at}
+function frame(ts){requestAnimationFrame(frame);if(document.hidden||!on)return;const rm=RM.matches;if(rm&&need--<0)return;
+ const T=rm?0:ts/1000,q=rm?1:.12;
+ if(follow){const f=V.get(follow);if(f){aim.x=f.tx;aim.y=f.ty+(f.h||0)/2-(sheet&&f.n.p?50:20)}}
+ cam.x+=(aim.x-cam.x)*q;cam.y+=(aim.y-cam.y)*q;cam.z+=(aim.z-cam.z)*q;mid.y+=(mid.ty-mid.y)*q;
+ const z=cam.z,ox=mid.x-cam.x*z,oy=mid.y-cam.y*z;
+ world.style.transform=`translate(${ox}px,${oy}px) scale(${z})`;world.classList.toggle('far',z<.42);
+ for(const v of V.values()){v.seed??=Math.random()*9;v.x+=(v.tx-v.x)*q;v.y+=(v.ty-v.y)*q;v.a+=(1-v.a)*q;const g=!v.n.p,t=`translate(${(v.x-(g?115:75)).toFixed(1)}px,${(v.y).toFixed(1)}px)`;const k=g&&z<.6?` scale(${Math.min(1.6,.6/z).toFixed(2)})`:'';if(v.tr!==t+k){v.tr=t+k;v.el.style.transform=t+(g?'':' translateY(-4px)')+k;v.el.style.transformOrigin='50% 0'}}
+ const D=cv.width/W;cx.setTransform(D,0,0,D,0,0);cx.clearRect(0,0,W,H);
+ cx.fillStyle='#fff';for(const[a,b,c]of dust){const px=((a*W*1.4-cam.x*c*.25)%W+W)%W,py=((b*H*1.4-cam.y*c*.25)%H+H)%H;cx.globalAlpha=c*.45;cx.fillRect(px,py,1.3,1.3)}cx.globalAlpha=1;
+ cx.setTransform(D*z,0,0,D*z,D*ox,D*oy);cx.lineCap='round';
+ const seen=(x,y,m)=>{const sx=x*z+ox,sy=y*z+oy;return sx>-m&&sx<W+m&&sy>-m&&sy<H+m};
+ for(const v of V.values()){const p=v.n.p&&V.get(v.n.p);if(!p)continue;if(!seen(v.x,v.y,400)&&!seen(p.x,p.y,400))continue;
+  const on=lit.has(v.n.id)&&lit.has(p.n.id),dn=v.s==='done',off=scope!=='all'&&scope!==v.g.id?.25:1,at=edge(v,p,T,dn?.25:on?1.15:1);
+  const trace=k=>{cx.beginPath();for(let i=0;i<=26;i++){const[a,b]=at(i/26,k);i?cx.lineTo(a,b):cx.moveTo(a,b)}cx.stroke()};
+  if(on){cx.strokeStyle=rgba(v.g.hue,.09*off*v.a);cx.lineWidth=22;trace();cx.strokeStyle=rgba(v.g.hue,.14*off*v.a);cx.lineWidth=9;trace()}
+  for(let k=0;k<(on?6:4);k++){cx.strokeStyle=on?rgba(v.g.hue,(k?.55:.95)*off*v.a):dn?rgba(v.g.hue,.5*off*v.a):`rgba(200,210,222,${.3*off*v.a})`;cx.lineWidth=on&&!k?2:1.1;trace(k)}
+  if(on&&!rm)for(let i=0;i<4;i++){const t=(T*.32+i/4+v.seed)%1,[a,b]=at(t,i),f=Math.sin(Math.PI*t);cx.fillStyle=rgba('#ffffff',f*off);cx.beginPath();cx.arc(a,b,1.9,0,7);cx.fill();cx.fillStyle=rgba(v.g.hue,.3*f*off);cx.beginPath();cx.arc(a,b,6,0,7);cx.fill()}
+  for(const u of pulses)if(u.id===v.n.id){const t=Math.min(1,(ts-u.t)/850);for(let i=0;i<14;i++){const w=t-i*.022;if(w<0)continue;const[a,b]=at(w);cx.fillStyle=rgba(i?v.g.hue:'#ffffff',(1-i/14)*.9);cx.beginPath();cx.arc(a,b,7-i*.4,0,7);cx.fill()}}}
+ for(const v of V.values()){if(!seen(v.x,v.y,90))continue;const off=scope!=='all'&&scope!==v.g.id?.28:1,c=a=>rgba(v.g.hue,a*off*v.a),{x,y,s}=v;
+  if(!v.n.p){const[a,b]=v.g.ghost?[1,4]:tally(v.g),f=v.n.done?1:b?a/b:0,k=z<.6?Math.min(1.6,.6/z):1,Y=y+6*k;
+   for(let r=0;r<6;r++){cx.strokeStyle=c(v.n.done?.9:.75-r*.1);cx.lineWidth=1.2*k;cx.beginPath();for(let i=0;i<=60;i++){const A=i/60*Math.PI*2,R=(6+r*5.2+Math.sin(A*3+T*.8+r*.7)*(1.2+r*.35))*k;const X=x+Math.cos(A)*R,Z=Y+Math.sin(A)*R;i?cx.lineTo(X,Z):cx.moveTo(X,Z)}cx.stroke()}
+   cx.lineWidth=3*k;cx.strokeStyle=`rgba(255,255,255,${.14*off})`;cx.beginPath();cx.arc(x,Y,41*k,0,7);cx.stroke();
+   if(f){cx.strokeStyle=c(1);cx.beginPath();cx.arc(x,Y,41*k,-Math.PI/2,-Math.PI/2+f*Math.PI*2);cx.stroke()}continue}
+  cx.fillStyle='#000';cx.beginPath();cx.arc(x,y,9,0,7);cx.fill();cx.lineWidth=2;
+  if(s==='ready'){const w=rm?.3:(T*.7+v.seed)%1;cx.strokeStyle=c(1-w);cx.beginPath();cx.arc(x,y,8+w*14,0,7);cx.stroke();cx.fillStyle=c(1);cx.beginPath();cx.arc(x,y,7.5,0,7);cx.fill()}
+  else if(s==='done'){cx.strokeStyle=c(.9);cx.beginPath();cx.moveTo(x-5,y);cx.lineTo(x-1.5,y+4);cx.lineTo(x+5.5,y-4.5);cx.stroke()}
+  else if(s==='dig'||s==='check'){cx.strokeStyle=c(1);if(s==='dig'){cx.setLineDash([3.2,4.6]);cx.lineDashOffset=-T*6}cx.beginPath();cx.arc(x,y,7.5,0,7);cx.stroke();cx.setLineDash([]);if(s==='check'){cx.fillStyle=c(1);cx.beginPath();cx.arc(x,y,3,0,7);cx.fill()}}
+  else{cx.strokeStyle=lit.has(v.n.id)?c(1):`rgba(214,222,232,${.75*off})`;cx.beginPath();cx.arc(x,y,6.5,0,7);cx.stroke()}}
+ for(const u of pulses){const t=(ts-u.t-(u.big?0:800))/1300,p=V.get(u.to);if(!p||t<0||t>1)continue;const n=u.big?5:2;for(let i=0;i<n;i++){cx.strokeStyle=rgba(p.g.hue,(1-t)*(1-i/n));cx.lineWidth=2;cx.beginPath();cx.arc(p.x,p.y,(20+t*(u.big?260:60))*(1-i*.16),0,7);cx.stroke()}}
+ pulses=pulses.filter(u=>ts-u.t<2400)}
+function size(){W=innerWidth;H=innerHeight;const D=Math.min(2,devicePixelRatio||1);cv.width=W*D;cv.height=H*D;free();need=90}
+
+/* ---------- touch: pan, pinch, wheel ---------- */
+const pts=new Map();let moved=0;
+const zoomAt=(px,py,f)=>{follow=null;const z=Math.max(.2,Math.min(2,cam.z*f)),wx=(px-mid.x)/cam.z+cam.x,wy=(py-mid.y)/cam.z+cam.y;cam.z=aim.z=z;cam.x=aim.x=wx-(px-mid.x)/z;cam.y=aim.y=wy-(py-mid.y)/z;need=30};
+stage.addEventListener('pointerdown',e=>{if(!pts.size)moved=0;pts.set(e.pointerId,[e.clientX,e.clientY])});
+addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];
+ if(pts.size===1){const dx=n[0]-o[0],dy=n[1]-o[1];moved+=Math.abs(dx)+Math.abs(dy);if(moved>7){follow=null;cam.x-=dx/cam.z;cam.y-=dy/cam.z;aim.x=cam.x;aim.y=cam.y;aim.z=cam.z;need=30}}
+ else{const b=[...pts].find(([k])=>k!==e.pointerId)[1],d=(p)=>Math.hypot(p[0]-b[0],p[1]-b[1]);moved=99;zoomAt((n[0]+b[0])/2,(n[1]+b[1])/2,d(n)/Math.max(1,d(o)))}
+ pts.set(e.pointerId,n)});
+for(const t of['pointerup','pointercancel'])addEventListener(t,e=>pts.delete(e.pointerId));
+stage.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey||!e.shiftKey&&!e.deltaX&&Math.abs(e.deltaY)>=50)zoomAt(e.clientX,e.clientY,Math.exp(-Math.max(-60,Math.min(60,e.deltaY))*.006));else{follow=null;cam.x+=e.deltaX/cam.z;cam.y+=e.deltaY/cam.z;aim.x=cam.x;aim.y=cam.y;need=30}},{passive:false});
+stage.addEventListener('click',e=>{if(moved>7&&e.detail)return;const b=e.target.closest('.node');if(b){if(live().length)open({t:'node',id:b.dataset.id})}else if(sheet&&!sheet.first)open(null)});
+stage.addEventListener('scroll',()=>{stage.scrollTop=stage.scrollLeft=0});
+world.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))focus(e.target.dataset.id)});
+$('fit').onclick=()=>fit(scope==='all'?null:live().filter(g=>g.id===scope));
+$('new').onclick=()=>open({t:'goal'});
+
+/* ---------- header and next move ---------- */
+function chips(){const l=live();$('top').hidden=!l.length;$('chips').replaceChildren(...(l.length>1?[h('button',{'aria-pressed':String(scope==='all'),on:()=>go('all')},'All')]:[]),...l.map(g=>h('button',{dir:'auto','aria-pressed':String(scope===g.id||l.length===1),style:'--hue:'+g.hue,on:()=>go(g.id)},h('i'),top0(g).text)))}
+function go(s){scope=s;pick=0;open(null);sync();home();$('chips').querySelector('[aria-pressed=true]')?.scrollIntoView({inline:'center',block:'nearest'})}
+function unlocks(g,n){const p=up(g,n).slice(1);if(!p.length)return null;const a=p[0],z=p[p.length-1];return h('div',{class:'why'},h('span',{dir:'auto'},'Clears the way to '+a.text),a!==z&&h('span',{dir:'auto'},'Goal '+z.text))}
+function dock(){const d=$('dock'),m=allMoves();d.hidden=!!sheet||!live().length;if(d.hidden)return free();
+ const c=m.length&&m[pick%m.length];
+ if(!c){d.replaceChildren(h('p',{class:'what'},'Every goal here is reached'),h('div',{class:'btns'},h('button',{class:'btn main',on:()=>open({t:'goal'})},'Set a new goal')));return free()}
+ d.style.setProperty('--hue',c.g.hue);const root=!c.n.p;
+ d.replaceChildren(h('div',{class:'row'},h('span',{class:'lab'},{ready:'Your next move',check:root?'Nothing left in the way':'Is this one solved now',dig:root?'Find what blocks this goal':'Find what is behind this'}[c.s]),h('button',{class:'txt',on:()=>open({t:'moves'})},m.length>1?'All '+m.length+' moves':'See moves')),
+  h('button',{class:'what',dir:'auto',on:()=>open({t:'node',id:c.n.id})},c.n.text),unlocks(c.g,c.n)||'',
+  h('div',{class:'btns'+(m.length>1?' two':'')},h('button',{id:'act',class:'btn main',on:()=>c.s==='ready'?solve(c.n.id):open(c.s==='check'?{t:'after',id:c.n.id}:{t:root?'block':'can',id:c.n.id})},{ready:'I did it',check:'Check it',dig:'Dig deeper'}[c.s]),
+   m.length>1&&h('button',{class:'btn',on:()=>{pick=(pick+1)%m.length;dock();light();focus(allMoves()[pick].n.id)}},'Show another')));free()}
+
+/* ---------- the guided questions ---------- */
+function open(s,old){sheet=s;if(!old)draft='';const e=$('sheet');e.hidden=!s;if(s)draw();dock();light();free();if(s?.id)focus(s.id);need=90}
+function solve(id){const g=goalOf(id),n=get(id),was=JSON.stringify(g);n.done=Date.now();n.p?0:0;touch(g);open(null);
+ pulses.push({id,to:n.p||id,t:performance.now(),big:!n.p});focus(n.p||id);
+ toast(n.p?'Cleared':'Goal reached',()=>restore(was));const ask=n.p?{t:'after',id:n.p}:{t:'won',id};
+ $('dock').hidden=true;free();setTimeout(()=>{if(on&&!sheet&&get(ask.id))open(ask)},RM.matches?0:1050)}
+const nextDig=g=>moves(g).find(m=>m.s==='dig');
+const path=(g,n)=>h('ul',{class:'path'},up(g,n).map(m=>h('li',{dir:'auto'},m.text)));
+const row=(g,n,on)=>{const s=state(g,n);return h('li',{},h('button',{on,style:'--hue:'+g.hue},h('i',{class:s}),h('span',{dir:'auto'},n.text),h('small',{},say(g,n))))};
+function ask(ph,go,val,label='Next'){const i=h('input',{id:'answer',dir:'auto',maxlength:160,placeholder:ph,'aria-labelledby':'q',autocomplete:'off',enterkeyhint:'next'});i.value=draft||val||'';i.oninput=()=>draft=i.value;const f=h('form',{},i,h('button',{class:'btn main'},label));f.onsubmit=e=>{e.preventDefault();const t=i.value.trim();if(!t)return i.focus();draft='';go(t)};return f}
+function draw(){const e=$('sheet'),{t,id}=sheet,g=id&&goalOf(id),n=id&&get(id);if(id&&!n)return open(null);
+ e.style.setProperty('--hue',g?g.hue:HUES[goals.length%HUES.length]);e.style.animation='none';e.offsetHeight;e.style.animation='';
+ const head=(q,about)=>[h('header',{},h('h2',{id:'q',tabindex:-1},q),!sheet.first&&h('button',{class:'ico','aria-label':'Close',svg:X,on:()=>open(null)})),about&&h('p',{class:'about',dir:'auto'},about)];
+ let b=[];
+ if(t==='goal')b=[head('What do you want to reach'),sheet.first&&h('p',{class:'say'},'Name one goal and we will trace what stands in its way until you find something you can do today'),ask('Write your goal',x=>open({t:'block',id:top0(addGoal(x)).id})),sheet.first&&h('div',{class:'btns'},h('button',{class:'txt',on:sample},'Show me an example first'))];
+ if(t==='block'){const k=kids(g,id).filter(c=>!c.done),more=()=>{const x=draft.trim();if(x)addNode(id,x);const c=kids(g,id).find(c=>state(g,c)==='dig');open(c?{t:'can',id:c.id}:null)};
+  b=[head(k.length?'Anything else in the way':n.p?'What is holding this up':'What is stopping you',n.text),k.length>0&&h('ul',{class:'list'},k.map(c=>row(g,c,()=>open({t:'node',id:c.id})))),ask(k.length?'Another blocker':'Write one blocker',x=>{addNode(id,x);open({t:'block',id})},'','Add'),k.length>0&&h('div',{class:'btns'},alt('That is all',more))]}
+ if(t==='can')b=[head('Can you fix this yourself',n.text),h('div',{class:'btns'},main('Yes I know what to do',()=>open({t:'step',id})),alt('No, something is behind it',()=>open({t:'block',id})),alt('It is already solved',()=>solve(id)))];
+ if(t==='step')b=[head('What is the first small step',n.text),h('p',{class:'say'},'Make it small enough to finish in one go'),ask('I will',x=>{const s=addNode(id,x,'step');open({t:'found',id:s.id})})];
+ if(t==='found'){const d=nextDig(g);b=[head('You found a root'),h('p',{class:'say'},'Do the first one and the rest starts to open'),path(g,n),h('div',{class:'btns'},d?main('Dig the next blocker',()=>open({t:'can',id:d.n.id})):main('See my map',()=>{open(null);home()}),d&&alt('Stop here for now',()=>{open(null);home()}))]}
+ if(t==='after'){const left=kids(g,id).filter(c=>!c.done),root=!n.p;
+  b=left.length?[head(root?'One less thing between you and your goal':'Good, now back to this',n.text),h('p',{class:'say'},left.length===1?'One thing is still in the way':left.length+' things are still in the way'),h('ul',{class:'list'},left.map(c=>row(g,c,()=>open({t:'node',id:c.id})))),h('div',{class:'btns'},main('Go to the next move',()=>{const m=moves(g).find(m=>m.n.id!==id&&up(g,m.n).some(a=>a.id===id));if(!m)return open(null);scope=g.id;pick=moves(g).indexOf(m);open(null);sync();focus(m.n.id)}),alt('Something else is blocking it too',()=>open({t:'block',id})))]
+  :[head(root?'Nothing is left, did you reach it':'Did that solve this',n.text),h('div',{class:'btns'},main(root?'Yes I reached it':'Yes it is solved',()=>solve(id)),alt('Not yet, something is missing',()=>open({t:'block',id})))]}
+ if(t==='won'){const c=g.nodes.length-1,d=Math.max(1,Math.ceil((n.done-g.created)/864e5));b=[head('You reached it',n.text),h('p',{class:'say'},(c===1?'1 thing cleared':c+' things cleared')+' in '+(d===1?'1 day':d+' days')),h('div',{class:'btns'},main('Set a new goal',()=>open({t:'goal'})),alt('Back to the map',()=>{open(null);home()}))]}
+ if(t==='edit')b=[head(n.p?'Change this':'Rename this goal'),ask('',x=>{n.text=x;touch(g);open({t:'node',id})},n.text,'Save')];
+ if(t==='moves')b=[head('Everything you can move now'),...live().flatMap(g=>{const m=moves(g);return[h('p',{class:'grp',dir:'auto'},top0(g).text),m.length?h('ul',{class:'list'},m.map(c=>row(g,c.n,()=>open({t:'node',id:c.n.id})))):h('p',{class:'say'},'Reached')]})];
+ if(t==='node'){const s=state(g,n),self=n.done,root=!n.p;
+  b=[head(n.text),h('p',{class:'about'},say(g,n)),!root&&path(g,n),h('div',{class:'btns'},
+   s==='ready'&&main('I did it',()=>solve(id)),s==='dig'&&main('Dig deeper',()=>open({t:root?'block':'can',id})),s==='check'&&main('Check it',()=>open({t:'after',id})),
+   s==='blocked'&&main('Go to what blocks it',()=>{const m=moves(g).find(m=>up(g,m.n).some(a=>a.id===id));open({t:'node',id:m.n.id})}),
+   s!=='done'&&s!=='dig'&&alt(root?'Add a blocker':'Something is blocking this',()=>open({t:'block',id})),
+   s!=='done'&&s!=='ready'&&alt(root?'I reached this goal':'Mark as solved',()=>solve(id)),
+   !!self&&alt('Open it again',()=>{up(g,n).forEach(m=>m.done=0);touch(g);open({t:'node',id})})),
+   h('div',{class:'btns two'},alt(root?'Rename':'Edit',()=>open({t:'edit',id})),alt('Delete',()=>{const p=n.p;remove(id);open(null);p?focus(p):live().length?home():start()}))];
+  }
+ e.replaceChildren(...b.flat(3).filter(Boolean));e.scrollTop=0;const i=$('answer');if(i&&!sheet.first){i.focus({preventScroll:true});i.setSelectionRange(i.value.length,i.value.length)}else if(!i)$('q').focus({preventScroll:true})}
+function sample(){const g=addGoal('Launch my own app (example)'),r=top0(g).id;const a=addNode(r,'I never find time to build'),b=addNode(r,'I do not know what to build first'),c=addNode(r,'I have no place to publish it');
+ const d=addNode(a.id,'Client work eats my evenings'),e=addNode(d.id,'Clients message me at any hour');addNode(e.id,'Send every client my working hours','step');addNode(b.id,'Ask three people about their biggest problem','step');get(c.id).done=Date.now();touch(g);open(null);sync();home()}
+
+/* ---------- life with the rest of the app ---------- */
+addEventListener('keydown',e=>{if(e.key==='Escape'&&on&&sheet&&!sheet.first)open(null)});
+addEventListener('resize',()=>{if(!on)return;size();if(!live().length)fit()});
+visualViewport?.addEventListener('resize',()=>{const k=Math.max(0,innerHeight-visualViewport.height-visualViewport.offsetTop);document.querySelector('.dockwrap').style.bottom=k+'px';if(on)free()});
+function start(){sync();if(!live().length){open({t:'goal',first:true});fit()}else{sheet=null;open(null);home()}}
+let ran=false;
+self.Goals={
+ show(){on=true;$('map').hidden=false;size();mid.y=mid.ty;start();if(!ran){ran=true;fit();Object.assign(cam,aim);requestAnimationFrame(frame)}},
+ hide(){on=false;$('map').hidden=true;document.body.classList.remove('sheeted');$('toast').style.bottom=''},
+ changed(){if(!on)return;if(sheet?.id&&!get(sheet.id))open(null);if(sheet?.first&&live().length)open(null);sync()},
+ go(id,t){const g=goalOf(id);if(!g)return;scope=g.id;pick=0;sync();open({t:t||'node',id})},
+ add(){open({t:'goal'})},
+ scope(s){scope=s;pick=0;open(null);sync();home()},
+ make(text){const g=addGoal(text);return g.id},
+ live,moves,tally,top0,solve,kids,state,
+ finish(id){const g=goalOf(id),n=get(id);if(!n)return;const was=JSON.stringify(g);n.done=Date.now();touch(g);toast('Cleared',()=>restore(was));return n.p},
+ snap:()=>on?{sheet,draft,scope}:null,
+ put(d){if(!d)return;if(d.scope&&live().some(g=>g.id===d.scope))scope=d.scope;if(d.sheet&&(!d.sheet.id||get(d.sheet.id))&&(!d.sheet.first||!live().length)){draft=d.draft||'';open(d.sheet,true)}sync()}};
+})();
