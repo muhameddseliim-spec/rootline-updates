@@ -1,7 +1,7 @@
 {
-"v": 202612251208,
+"v": 202612251242,
 "needs": 2,
-"note": "Updates now arrive by themselves",
+"note": "Every picture is sharper now",
 "files": [
 {
 "p": "analysis.js",
@@ -17,7 +17,7 @@
 },
 {
 "p": "core.js",
-"h": "521bb27caaa2cd8f80fd233f1e18a39c8cc7536304a2bca96a474e9fc4f39f3d"
+"h": "13e265a5fd57cd523c05ddbb18f58f3bf375ff08bfab17346ca9ef77eb8ae1e9"
 },
 {
 "p": "daily.js",
@@ -65,383 +65,623 @@
 },
 {
 "p": "img/d_character.webp",
-"h": "21df09ba4d8bef8133b7231fce325dae261e97b602641d2fd51c2e59b29825b6"
+"h": "b979f5928a497316526d723c2023fc04c86dae0fce804ef647fa6c85f34f54fe"
 },
 {
 "p": "img/d_character_g.webp",
-"h": "71db9e3f4ac9661994ded8d06c4fa803a32e647f2c74a04bc94ee538b7f07e94"
+"h": "fefe36a732ccef38367f28278cade507c4f21e7e0069bb26cd84ae32d56313b8"
 },
 {
 "p": "img/d_direction.webp",
-"h": "5d9441a9e05ce00850cf608d5714644a611cf0c21d674373c7fdc911dc3c49db"
+"h": "9a389bd95c61569842caad83637bc7b70f3a3e43a6ccbb033ccf28812141b2af"
 },
 {
 "p": "img/d_fitness.webp",
-"h": "5d5a9d2dec2f9d18b8d2c9b8d4469725923bf6dafdeaa3c77f6822cbc0f7ba52"
+"h": "2e60844bb9f29a042cebd7e3ad3e160bc5a6be84518ead00876ed001e5a255c6"
 },
 {
 "p": "img/d_fitness_g.webp",
-"h": "ee54a69c54f8b9254c146afa881235b8d856a294ea6523a8c499a459b4ce5a37"
+"h": "b147d04e9695f795cf8899a5e647b6939c0d300a4f241a9df19633567ab89cf8"
 },
 {
 "p": "img/d_mind.webp",
-"h": "915e87caefd69503a68faa03ecbc38382200400a024e2978481484c6846923e1"
+"h": "4f8392811f982276e0383e7164a5521bf51452c81420132d6f50cce538b9b613"
 },
 {
 "p": "img/d_mind_g.webp",
-"h": "eac49b3b1c374040e79464bd1891f18cd19ab15c7951f62c190a5987130cf177"
+"h": "bfa71ab7aac9ae288eefad434bfd55e0f7cc671356dce464a25def15a1f9b5bd"
 },
 {
 "p": "img/d_presence.webp",
-"h": "23b9d94c38e29ee0d8a665ed54c6cf2ade1b5b66b82974ae47d820626d016626"
+"h": "2d41d6790290a2fc9c1f9ad1f8c09274c702fbf67c6f4e1822fa8092d3905b2e"
 },
 {
 "p": "img/d_presence_g.webp",
-"h": "05392052a6cbfc77072b749143f177ce4e819fb1e80165240e620fb0405747d5"
+"h": "ab65d297024316edb94bb95732274492c104b76ed0ac86a46bbf9a2ad6c054a3"
 },
 {
 "p": "img/d_social.webp",
-"h": "0a37642641043c36e5554ab1007469a51bbf8845025954040fb3f4bbb08b74bd"
+"h": "e2946d372f712c80c59cdc3f3b8b796fdbb65859cabe992f9d608a614ac74193"
 },
 {
 "p": "img/d_social_g.webp",
-"h": "fb5e6e0cd7ef347c9fd1d5c5fd3ef7b1dc5b9d05f685cc4d4fdb8a69bab9c812"
+"h": "47eed4b9b1c39f0aa4028ebd0e53dee6c698b3b9b01d4574ea1909034243f9f3"
 },
 {
 "p": "img/f_body.webp",
-"h": "3210c7926b2d2c14054091e47084ba46c1158f42dac661706bb69132535ef1dc"
+"h": "8403df912a7b2b47cf91a31ccef730545a9eb3c98ea529c6909cfa69a77a8306"
 },
 {
 "p": "img/f_body_g.webp",
-"h": "0ebff14e38e4518491ac76cf230e8ee86e1fd6b9c729df9ec209b20288841da9"
+"h": "4afbfd5f3bcf5b26f31d743ba9961850b5b50b9506cf78f3d048783ccd0bc5e0"
 },
 {
 "p": "img/f_food.webp",
-"h": "9801e7b5b639163cf08ae481d89d436970a896fbdf202da0c824275f9730da55"
+"h": "eaca6f070e279cc6f152ab5f19994b5b0be3d85369cedb7bd98c0e166d2d904f"
 },
 {
 "p": "img/f_move.webp",
-"h": "d964863d25b4a3d6beef6d6ac7de3a4037da646a5e4e08b05d05c97f2caadb89"
+"h": "dad505fd78b3af9f7cc90b6c41bf770bbafe986967166b688da1141d94346173"
 },
 {
 "p": "img/g_back.webp",
-"h": "4f8c92ce5c6f0ceeca7cef000a01c838135fecdba8885d56d88b2a950f9cc205"
+"h": "d486184dc5d538a59538051414c3135785fb15c79408f093c909903bc9c1c97c"
 },
 {
 "p": "img/g_biceps.webp",
-"h": "850b00578ff9eaab39c2e7637013fe2bf7327f88d205eaa8a60663aa8579bce7"
+"h": "d8eda520392a175916de9fb796a5b40c00804b7cc3d271a5a09ce8bc5fbf82a0"
 },
 {
 "p": "img/g_calves.webp",
-"h": "2bfa3c8d33a013ee8d58ba74d5bd5cf14ab6a1b8e41f66b722b22f3d42f73cf1"
+"h": "d61f9a0ee33d1362687b2060d55a6f21aa99a6b322165f9cac06079104fdc80d"
 },
 {
 "p": "img/g_chest.webp",
-"h": "a166416456aa074e9024daeb4295ab2e77bd1be6d8c0213c8e53a90a3e43dc54"
+"h": "9253dcdfcf5c112a754c5c03a8a974b7dd585b64c2c39ffb30dab16aaf0bf88d"
 },
 {
 "p": "img/g_core.webp",
-"h": "a0f3ae97f1187707aa199f9a57c1a58e8fb533e3616991c05e2e49481784b8a6"
+"h": "b33c8cc8d0db9220e4df62a68e2dd66ee30a77e826d5dbe7185658cf14df4638"
 },
 {
 "p": "img/g_forearms.webp",
-"h": "559523c71c3650b6c2b19efadb36877acf0a7c18a74918e59092370b21e4985b"
+"h": "f8a88561ad54489483ea017a5ef959e5a0249856747f72999a91c80d4d3754f4"
 },
 {
 "p": "img/g_full.webp",
-"h": "c2919ae9c3e59a5712cf75bbed82dac9dcbd5da97c25052e62940d117723eb91"
+"h": "e442006cb210bb5586d4eaf1b066115712aa38b6cdd44b86645f795dc0da2b74"
 },
 {
 "p": "img/g_glutes.webp",
-"h": "0bb079748a8b80bd6ade64feef7876be064d83fa8e961f90362e395cfca78dea"
+"h": "fc71d08c2efd3d08fa79a68f3b000ac0d33df4e9d2b138b9f650f5e53dd7de73"
 },
 {
 "p": "img/g_hams.webp",
-"h": "d2be50aa18f233bbe419f06ad6e94c4ad44ee2367002f59231e3133c40e132e2"
+"h": "1ef444789c98941777db6183709ff7be3791e9fc7c650c89c9c00e8be7de2aa5"
 },
 {
 "p": "img/g_quads.webp",
-"h": "a608ec58d949b549226e7296a59cd1e8ab035b308b28c1bf1575c1f9f99cf7e1"
+"h": "e39cf49e22c4c4e60c81f316d63020bdc79b1c9559a531ecfb766fbf68d874fc"
 },
 {
 "p": "img/g_shoulders.webp",
-"h": "36aa339e814dfe5fc9a5a8adb7894fcd0cb1f4a4c09bd8fc79bb0090fc90c580"
+"h": "46f96795c65b79c54b0ca69f864c28b8782e0b93acaf02b0767b075d6d33b16f"
 },
 {
 "p": "img/g_triceps.webp",
-"h": "1dc26be0c6a1ac5ee3f946678c5e0b51f3bc956ff6e1b57fd3556ce62d42d303"
+"h": "577347a6b356ba74832321f40b8969bb58be1fbc1e61322c3f91f591e24047ac"
 },
 {
 "p": "img/h_glass.webp",
-"h": "dba581c4130195d30689778681d917a390179632fb1df096b277b39093bbfc9b"
+"h": "2befbbabd578a0adae44195b925c23520cdf953b538e90b5bbd5620916548869"
 },
 {
 "p": "img/h_goals.webp",
-"h": "fe1c432c43a372c48181ef460e77a0f9c3cbc61b063b8a52e7aaa70a36a89910"
+"h": "39a664c9328a0dce319d6c776fe0ea5a180cd2d403547a3991626ce8c7676d29"
 },
 {
 "p": "img/h_gym.webp",
-"h": "ffbdad3aed205975f4fc8fc4cadd136faebd1a11db7475fb157c568993c3c369"
+"h": "e3a0f954d946531a6e65192e2b9a47f1528a0bc821fa1e4ccdd2c33a6a8f512f"
 },
 {
 "p": "img/h_gym_g.webp",
-"h": "bdf09c88a3a6556b7c3083982558de135e266f1571965ecbd50de5dcba767878"
+"h": "29100e0864e5d04f66bfa147cfbcc62e8bddc8b6e053cf6719f71fb66312855c"
 },
 {
 "p": "img/h_learn.webp",
-"h": "d35f254af590fe6305d68bf80b12dd22b8429fe833f3a93cfc490b7f6679a335"
+"h": "160afb06474b9a42f1c85d24cc241831c9e53f64b32709e3731cdec17e8aa7d9"
 },
 {
 "p": "img/h_man.webp",
-"h": "d4f1dc83a9057d277f19595e811b311b836c68c68ad49cfcdbc4b11581a6b336"
+"h": "cde377cbe0770fcfcc43533ac9c8213adb177705204a71190cde60ddc433deb2"
 },
 {
 "p": "img/l_book.webp",
-"h": "c507fea73a64d539f1f9dc30972251f175c1002d96b6af4c4beb5fadb4e93c55"
+"h": "0bde47ae7628563b3cf35753dacf0c8fb77c1b46192cdc4f646cb6826b1962ae"
 },
 {
 "p": "img/l_skill.webp",
-"h": "70fd08399408eff6db8cfa5c0ee7dab2a5c950f858357a1af6d8eb351de53369"
+"h": "92ae931f5bb609313289ceb461a97f0c5f6e32713b7a756259ac1071631f40c1"
 },
 {
 "p": "img/l_words.webp",
-"h": "69112aa15abbf0d2965503cd78be0527a28c6693c49d4f9def23f370002a0773"
+"h": "64fcc1d4b98b6a6ac04de7170ccd341e64af3537d4502806a219e06fe86b24d0"
+},
+{
+"p": "img/s/g_back.webp",
+"h": "8eaa8b834af572e03708af4acae3da8b148cd52898430f05d11907a665444c9a"
+},
+{
+"p": "img/s/g_biceps.webp",
+"h": "d9f8760cfb826163c32a73fe324e0ddd823a3e4d7c16c5cc5b95ca00d6e38739"
+},
+{
+"p": "img/s/g_calves.webp",
+"h": "84875f8b6e55e8564f45dbf7a819a0e91e8566eb3865bf1f6e38dd0ce0df4ca1"
+},
+{
+"p": "img/s/g_chest.webp",
+"h": "a46248ade3f1ad7d1a6eb15fb63ae6dd46fdeed78c4ea9893c7a6622e5be0210"
+},
+{
+"p": "img/s/g_core.webp",
+"h": "fc519416147b648a35471db5520bef36965edfae12d9dad6b634aeb555880ac0"
+},
+{
+"p": "img/s/g_forearms.webp",
+"h": "a59ac781e7f00ce16737d5d84b8336160fca9ff67c207a87f655b8a2e0353a35"
+},
+{
+"p": "img/s/g_full.webp",
+"h": "656728bad10854730936244540a6c6695d8e2be23cfdbbc9efaad663b1fc1d44"
+},
+{
+"p": "img/s/g_glutes.webp",
+"h": "c10baa01ad788030840de81fe39ff17e379c57d68e7ea4e9acb2c42bf0b42086"
+},
+{
+"p": "img/s/g_hams.webp",
+"h": "21dd8a4ecfe4ad4ba1d5d4db6bfd14f45183d125632532bbbffc879e227433ab"
+},
+{
+"p": "img/s/g_quads.webp",
+"h": "4474c9e223a7dd03d4446fd4ec61b5b767f81848591c70ffe7332ea9892289cf"
+},
+{
+"p": "img/s/g_shoulders.webp",
+"h": "2463eb92a91471003bcd22d2663e817a42e497ef5bf3268860caa8409df8c668"
+},
+{
+"p": "img/s/g_triceps.webp",
+"h": "95c5c3135357645d8fbbc4b4deb5d19db8b2ce3841636ab96c680167c3eca1af"
+},
+{
+"p": "img/s/x_band_walk.webp",
+"h": "10ff3b7e56e9f64e3d6a80bbd0912425d8919927457494226148fa8d557c5038"
+},
+{
+"p": "img/s/x_bb_curl.webp",
+"h": "cac9d3f98fd87b52f1de38a501dead95893f58e3a70530aafbb7939266b51a15"
+},
+{
+"p": "img/s/x_bb_row.webp",
+"h": "0bdaea5ffefc827d1314a4a569aae2ca0201748587f2be97f4b3d8fde25fbd62"
+},
+{
+"p": "img/s/x_bench.webp",
+"h": "8440934c7640f98f2ea03b58cfc702b5bf6999a3cfbc2a9cab8ca9776c9d4d18"
+},
+{
+"p": "img/s/x_burpee.webp",
+"h": "1834b53453cff20c072a27296715f0f2563c68c46f707c565051f610957a8296"
+},
+{
+"p": "img/s/x_cable_cross.webp",
+"h": "da57551ecf861c7289c55bd3df865f31958dac06a4003a967fae0b80e759fd94"
+},
+{
+"p": "img/s/x_cable_crunch.webp",
+"h": "505fa8655e5814df90b65622d63f231a02a7ba6a31c3a065bdb59917c6196bb1"
+},
+{
+"p": "img/s/x_cable_curl.webp",
+"h": "31810e9aae36a9b5b6d209947ae3615fb112819e8749664387e0df9b07de9616"
+},
+{
+"p": "img/s/x_cable_row.webp",
+"h": "306f9ba08b3de16be04b9c595a2599a3d83dc71e73501518d55d3059c535ed1b"
+},
+{
+"p": "img/s/x_chest_press.webp",
+"h": "a34ce8715082ed109e5aab9a9e00837b86d6f1aefd662d209dc5043753ca4af5"
+},
+{
+"p": "img/s/x_close_grip.webp",
+"h": "836d59f7546d34dfdb79286dc4140d93d308e469abce9b15b462a4d592fbe886"
+},
+{
+"p": "img/s/x_db_press.webp",
+"h": "f4b3694da3daf717bf7de6b6384025e75bb58b6490558d6dc63274980e8742c0"
+},
+{
+"p": "img/s/x_db_row.webp",
+"h": "1554815ba6c0e75fa4b6d02e1d3f07103cde0323ab06b9c4260196124e23755b"
+},
+{
+"p": "img/s/x_deadlift.webp",
+"h": "306b28a58151e49425eb9fa7aa322129a1c39e9b689815a135e7734b27f92268"
+},
+{
+"p": "img/s/x_dip.webp",
+"h": "006e118ef5d6fc5a6689435bc17a110b0fd0cdb305f154d8c942bdf62cab931a"
+},
+{
+"p": "img/s/x_face_pull.webp",
+"h": "2726297a26a9e6b5c058fbfde35093d96734b0c56ef1692e6cae969b8c694773"
+},
+{
+"p": "img/s/x_farmer.webp",
+"h": "3f11c6a881507a5d0a2cbd4df7fab32ada56af13c8ca4018bd4183f38aec45dd"
+},
+{
+"p": "img/s/x_glute_bridge.webp",
+"h": "3e9cd07e5e2868547228ee26a008c7a398e91ae8584fa429db65c011a40ed5fe"
+},
+{
+"p": "img/s/x_goblet.webp",
+"h": "1075887f65f8715f294651fe227cd8e174d50262f337f56a0bf326c85acbc221"
+},
+{
+"p": "img/s/x_hammer.webp",
+"h": "01fb5f867fe7f4e252bc4b695dca5b68965aa910d14acd44bd00616b7d4f27e7"
+},
+{
+"p": "img/s/x_hip_thrust.webp",
+"h": "3456d02004cf7867fa6ec530515acde081c025b88d665f7caea707b7eeeded77"
+},
+{
+"p": "img/s/x_incline_db.webp",
+"h": "eead2cac3f6419f2f815d632bf0186cd9d2c8a39cdd49fa14190f66041dd9970"
+},
+{
+"p": "img/s/x_kickback.webp",
+"h": "f5880e40f38b0a007ecd9da700c230210d5fc76f5d8041db8046935ec88e0572"
+},
+{
+"p": "img/s/x_lateral.webp",
+"h": "30f9a0e22ca3864946ae31bf5626f311bd4202e3cb5ec47394216fc0b61d9c66"
+},
+{
+"p": "img/s/x_leg_ext.webp",
+"h": "fd5660fcf827d29a574efba22fe50716da7a81cb9c5e6552422adc6ffd655035"
+},
+{
+"p": "img/s/x_leg_press.webp",
+"h": "711f9a98049181c983262b8dcaf34eb36e0751d2471c68a4329bebeb3bc010c6"
+},
+{
+"p": "img/s/x_leg_raise.webp",
+"h": "e9df52d4017b6e0cdc47f81e8043f1c0aa6f67e390baea4df686338d8816d943"
+},
+{
+"p": "img/s/x_lunge.webp",
+"h": "a0dabbe98afcb79e120d0f465f352f9b077da18275716f8e02264e42bf004c59"
+},
+{
+"p": "img/s/x_lying_curl.webp",
+"h": "0f140b12354f92b6aeb150d7f9ca14c5e7bf726d2e14d3c8051ee36d2fbd2832"
+},
+{
+"p": "img/s/x_overhead.webp",
+"h": "9646d685ae512bf6497e0bd147e54977802130439f42dfadc41c770d8f22c9b3"
+},
+{
+"p": "img/s/x_pec_deck.webp",
+"h": "cd126be18b9e118a8d6b612e9374bfe80722081d42873f05085e61d0f236afc9"
+},
+{
+"p": "img/s/x_plank.webp",
+"h": "9d25cc585b98e6e67feb7f4e7a73ab968ea17cb1adb21cfc428157d28e4a7567"
+},
+{
+"p": "img/s/x_preacher.webp",
+"h": "170982729fd4b87888a35467357078a208c14061f17626b7074d62386982d402"
+},
+{
+"p": "img/s/x_pull_up.webp",
+"h": "bbb568c7efa40ae17785bbb7ce27d7d4fd25f5730faecc9e361585dab8918d89"
+},
+{
+"p": "img/s/x_pulldown.webp",
+"h": "7b9b115c7bdfd007028d8822dbc7296dc9d0156daddf55a0a72fcfea506cd24f"
+},
+{
+"p": "img/s/x_push_up.webp",
+"h": "50686caf323cc2df3c134af4a758490e8d133908416ab31bb36090bb22d98358"
+},
+{
+"p": "img/s/x_pushdown.webp",
+"h": "61d86289e6d45d1fa956efbb809274b884d82f576eb335ec4f0361ce395552eb"
+},
+{
+"p": "img/s/x_rdl.webp",
+"h": "d4a3d51eb3082a77975d2d25dfd4f5df1a915f3639433a1445a9b30519f846c5"
+},
+{
+"p": "img/s/x_reverse_curl.webp",
+"h": "cb613f2c7aa6535de895702fa2a889178516462a33f21262c6b09c393740e829"
+},
+{
+"p": "img/s/x_seat_calf.webp",
+"h": "f8b7b0de63f29307af5cc3867943a6c199e991edda654df5a70d4b26ca101071"
+},
+{
+"p": "img/s/x_seated_curl.webp",
+"h": "60bd0a18bfce2a88cb8bcf18e1b43827d22fe8c8d4f819e405c0151210e51663"
+},
+{
+"p": "img/s/x_sh_press.webp",
+"h": "13ec938bfec165c53da158cfc5aa0d05adf4dd2150f88ea62e3ace4c0bd9217d"
+},
+{
+"p": "img/s/x_smith_squat.webp",
+"h": "0097fc28c5ab6e9c8652cf228490502600408b97a6d23ce89b631045c1fe6cb9"
+},
+{
+"p": "img/s/x_squat.webp",
+"h": "246a205a332103fd4e54055c92b05182bc41c1c44480606cf603d6a2739eb017"
+},
+{
+"p": "img/s/x_stand_calf.webp",
+"h": "7acf51ac6566f741e711cb3e61e62b51799079b9d6f04de026969eb3ffc6239f"
+},
+{
+"p": "img/s/x_swing.webp",
+"h": "e9ac0480e3307bba820ea225a37d39618e4ba1bf8e41cf289b89fd7a6c703199"
+},
+{
+"p": "img/s/x_twist.webp",
+"h": "762328c378eeb3d96240614d90510172b387d56ac535c0e1cf60512a5a2f8918"
+},
+{
+"p": "img/s/x_wrist_curl.webp",
+"h": "c6d921252febe7e51c2bf8e5e62f159f79e844aa3e659e78ad4a87c7ba53f638"
 },
 {
 "p": "img/s_analytics.webp",
-"h": "279a5054fc1d3a2bd7cac4f2e93d5d24fde0cf4f585dfe7f651c6978e7882fd2"
+"h": "8c02abf76d2fd43cc3d64fe955e4ca6a2c6995b7ea149adf980f78c6e3e5802b"
 },
 {
 "p": "img/s_book.webp",
-"h": "17fa3827d0c8c67f97e5ddf958aa6effff0cb57f87a130583fc068d40bcf3b9f"
+"h": "d4e77ba799a690d8d0e71244d2ff4d7eb10d31fe55b778a2b99d99bba9c253f8"
 },
 {
 "p": "img/s_break.webp",
-"h": "b3ae4d384be35f1beae09f71f35efdf425628544337aad35da57586094601d63"
+"h": "27c9e3bcb48c1f80f9225ca0ecd9a85914e980f308c5ed819c75eac3cb14a19a"
 },
 {
 "p": "img/s_day.webp",
-"h": "8e796ee36b6d63de789f7da9369ee44601155c25129ee11b99f54516c4c23ecb"
+"h": "09278ecfe4c87ae776ecc478807012aa673cfa25c08a546102ba0a3653868497"
 },
 {
 "p": "img/s_day_g.webp",
-"h": "d1d38ed2c468ec53c839f4985d703f4cc71c29921343f16c9ebdbec055290e4a"
+"h": "6de4787717fda0266812a70d2c917b5645848fd6557c13d1ed9581cebc8ec720"
 },
 {
 "p": "img/s_goal.webp",
-"h": "42b1d330aea08d1c3f44eb72c1330efc4d7b10a7a2c542208d0b68a9d42ff66e"
+"h": "a970160638a6f472db0f5b32d313086d429bf6b846665d6830c86a8f43b65b05"
 },
 {
 "p": "img/s_grow.webp",
-"h": "929da27707e2d67c17f448a7245a096d82d106d7f3cfa07129bcec6a69f1a8d7"
+"h": "d6807f47d377bc9f6dae3aa9c59dfaf2923b0b0b4e1cf560a3ea6ff1e803c560"
 },
 {
 "p": "img/s_man.webp",
-"h": "6f2e89f9aeb02c32ace6ddbd256b7b46c1ef261c7f30e456a1d77caa094740d7"
+"h": "87db1ee11a68560f9a6510941ba4092187c27e8128eac706d2e1d87221adc2ea"
 },
 {
 "p": "img/s_man_g.webp",
-"h": "eb291c54ff85b6b082afc92cd74c91962495d3215cc1b34228c2bd55966cbe45"
+"h": "7466506323933640ff078f3ec93ff850b7982f21f89d9440e230948bf0dba1a4"
 },
 {
 "p": "img/welcome.webp",
-"h": "e4940d06a307b969e26bb5b8184fa7075f4a9edbb7eebb8dfc5a3289a35325da"
+"h": "4f50a1699293a56f582169581999ff3fbc040924f464ac2290f85a716fa14cbf"
 },
 {
 "p": "img/x_band_walk.webp",
-"h": "8628a4fcc758f5fe3dd3df81f0bd063bcbc3b54dd7d1ba28539eb960b90b5906"
+"h": "d99613aea09ac02cbd66b7f2248717a320437ca775698ce4d886559119482dbb"
 },
 {
 "p": "img/x_bb_curl.webp",
-"h": "8370b2fb717fc8c0464ea691dc3f8d4d0e14f69b28ce2c0026d6bbd608eae147"
+"h": "f2894ae3889c2d735191bb7d3596025110ea970305b6d54e8aa862af76d929be"
 },
 {
 "p": "img/x_bb_row.webp",
-"h": "610ae881b5f58902f166e68a48f15f898ed8406728b78aca96889170533d4273"
+"h": "af2ddfdadf2e25bfc9c51fdc91f912faefe8515d6ce2af70b088ba0bfc7e5329"
 },
 {
 "p": "img/x_bench.webp",
-"h": "9dfaa265762da28eff317dbcd145972d32f83745d77fc72e6d23a51fb9e370a4"
+"h": "f4ee62dbbab6b40d75d539d86c7f000a813433709c6e06c42c5d5cfa6d158a32"
 },
 {
 "p": "img/x_burpee.webp",
-"h": "77e35515e5e64c36a9251b4855dbe014703b8281be8c081678db5b2f11afbcc3"
+"h": "d75341ead609052892ea878af42820f5f2839c1989f0b406367fdab53400733b"
 },
 {
 "p": "img/x_cable_cross.webp",
-"h": "2d964895abf66d78d6543b87273d78901c79d0aacb22f64606dd6a6464ef2d1a"
+"h": "975f4c1ea11e00d33f5d6571dffc8007bf482637e8bc46d923078a368d306451"
 },
 {
 "p": "img/x_cable_crunch.webp",
-"h": "bd3e18bc6d079da48f02293e2af796d7db6bf2569adb248320a5c98176fa71b8"
+"h": "2080c18d1e54287c241207babc1071a6c71386f2afe06894634cf495d3408ee9"
 },
 {
 "p": "img/x_cable_curl.webp",
-"h": "ad4f54107c6648463f2d99f628dfa52129d0f0740915f5337351a98899b10e5c"
+"h": "93c4484e0efa34dc58fb200842426b11c8f6612c8496b645705fd3b134887610"
 },
 {
 "p": "img/x_cable_row.webp",
-"h": "47a32482fca3ba14e56202f1ad3697030da8779299ef9c0dd414a3df5693b036"
+"h": "294df4144a5591bab5544b7ff2985aa990431aeb8dd9c7bbd545c04871f83d41"
 },
 {
 "p": "img/x_chest_press.webp",
-"h": "63a46c4ff58a1713239c5a11c2b159c0e2d9e0a5219d2412f4a48f56a4c13753"
+"h": "c22f323bad224a8585133daf05afe63d245362aa375cbc8d1b71a32f78925885"
 },
 {
 "p": "img/x_close_grip.webp",
-"h": "716b0acb890fb88d3119efb31931aa639c96a81d71bd4ac3904a60c6ffe8ff9b"
+"h": "d1c6827666647a19be2531b5ae23d79fd518744c92460a69b7d767f8c047137a"
 },
 {
 "p": "img/x_db_press.webp",
-"h": "6160a83dc058565e67c1a4ba227b619bb78237be0e88b1a63821997e3cb71f54"
+"h": "7befdd47c498acb5cfb6db379cfc18b8db6b9679860997fa484b649f351900c5"
 },
 {
 "p": "img/x_db_row.webp",
-"h": "426989063c9a083f0b1ee11db415829850651795ba504c48d99c9f374570c24d"
+"h": "c510195cb9676ca4d243810bd8583ed459c76fa2add6ee642801fce17948877f"
 },
 {
 "p": "img/x_deadlift.webp",
-"h": "1e59f9b97d4e8e996d5284797230691d88e47ad700c2a38d4bb21815674ebebc"
+"h": "883e3071eda72f21ea7f20785efb0668e4245c73407c5b37a0da6b59a636ebb8"
 },
 {
 "p": "img/x_dip.webp",
-"h": "8d2791068c01dabb665fb64b894c86c913587d5773ed769edbb967243033a371"
+"h": "aab5514cdcb9f770e476851694407204128f926c41854060d03d7ab4031d1f45"
 },
 {
 "p": "img/x_face_pull.webp",
-"h": "33cb982b1ca3153f2afc910f21ad891e407fe88b4018874b4d3e24ee420f5a1e"
+"h": "fbaeb5820e1a0cc44824acb0a793f2437823acfd1ec9f2c4305461573a4e3738"
 },
 {
 "p": "img/x_farmer.webp",
-"h": "fbcd7393cc30c4f42c62266e228aaca310126c5539b886cdb1c1e1d47e922a4a"
+"h": "ea83c979884978240aea025710e2667ab47a2ad2ec5ee55995850b17d4a12d3c"
 },
 {
 "p": "img/x_glute_bridge.webp",
-"h": "1b98f35c3a72df7e0ba720f3196ce3fc101dc958585104caa01ba52934e48c54"
+"h": "b92d89d95d7e275f9366c48fd450080ca49ae2872937f95770b4d8a9011fcb13"
 },
 {
 "p": "img/x_goblet.webp",
-"h": "b9d174beba15f13b96650c3a400406047d90d1f0b3bdbe4cd29d530f2e79a3f5"
+"h": "3ab5b3d29cb83339c56ab65c1b3a99a717f528161215f73c1d85381a859f1182"
 },
 {
 "p": "img/x_hammer.webp",
-"h": "6bc287ef8e60505013670b94803db5d2f8d5341f57845e95518063ec7eb4ac65"
+"h": "f5695d64e4b62263849eaf87d32c51f59764318ef5786393540d3b04d899acba"
 },
 {
 "p": "img/x_hip_thrust.webp",
-"h": "1ee52312e1defecbb2301f69775ee6aff275824374846d9a3915633659df4535"
+"h": "4d52b8a75463248fb82c6a5b47be5fc8fad87b9a1ae5fb99c38fd6cba4e329b1"
 },
 {
 "p": "img/x_incline_db.webp",
-"h": "6581279cf8424f728c9223f6d52b67b6f67a835e0a7ed77c2c4b2366e60c1fb1"
+"h": "be50004ebd87de19df77cabb52c200ec9cb890ae7a3bc9dc343d04aeb86df94f"
 },
 {
 "p": "img/x_kickback.webp",
-"h": "f9219e01a5dcf95dc1175f30e7860e4cea18075c22bc8b606a1d7cc19e6f8b81"
+"h": "70cf4d782037885d98e12c88d5edd7ef6007c76992b7d62fd7349eb0d5f09eb5"
 },
 {
 "p": "img/x_lateral.webp",
-"h": "c9f68f75caecd9dd079845bc1fadd12f4fbe2b1765644a4cd510f8252e95e8d0"
+"h": "7cd595495d57169507ae96dcd47ce4bddd3e1768927e46a1edd51e8c3885dbfe"
 },
 {
 "p": "img/x_leg_ext.webp",
-"h": "5bffb53fe4796e9783ff1523016aae9f8755cea2217c0c89afe6959a06b5d1b8"
+"h": "4970b623fae85b628c586183b9fd1e027d38d65a8e31fd568035e179b7de6518"
 },
 {
 "p": "img/x_leg_press.webp",
-"h": "900dc35e86f3219f771eb83976056cd3d6ef9c6daca39d16531229e50307177f"
+"h": "ee773f80608305eb8492bcf5c7f6c731defbe1908d57eaa8bb74112fa50cebab"
 },
 {
 "p": "img/x_leg_raise.webp",
-"h": "475c8ab11b196369f0fdb11c523ad666dde453f870ee697b52cb36d43f3f7b88"
+"h": "d4b4613f9376d8d992b5b0a537449538e37270dc48b01c43a50c73630fd60fb0"
 },
 {
 "p": "img/x_lunge.webp",
-"h": "f04037a6ff5a2d0705afeb72e90df322be8d2d1e0997271e5b3ad762095ffc27"
+"h": "ce98772cd1614495ae441d60f609bdc2f710d80281d9c519166755d7eadffc11"
 },
 {
 "p": "img/x_lying_curl.webp",
-"h": "78b64709d91bef4eb169147baf7550f7a96a5071f58292ae183eb42b1d044b49"
+"h": "47c15a2ba1a37dc834a47a20e458051d00ec2e7118ff38151c07d045a7518269"
 },
 {
 "p": "img/x_overhead.webp",
-"h": "e9533c38a986ec8be023cdc444c20bd85d59d4ed8c8be31839ba1b60ef686ab4"
+"h": "e1c55de1482996e4fb46b9c6c06e64c7a407c0ae47232c8c01f03da811498699"
 },
 {
 "p": "img/x_pec_deck.webp",
-"h": "016e8e6e5b421e01ca54a72c86b9e3334d9f30bbdf3214aa60e5b1a74dc3b18b"
+"h": "6368263cc90d6f13cd0b1711015139c47762bcaed742708ed5ce989fb975e2f7"
 },
 {
 "p": "img/x_plank.webp",
-"h": "006e781269f9da32b47de7317d2a6249d1c4797d9e5b44f79fce9e549710501e"
+"h": "daa1585c4300eddbae1d902fa738bac17e84aa4ce5b8b3b2a5ad7762c536a3e7"
 },
 {
 "p": "img/x_preacher.webp",
-"h": "3ea6931d53548a577145106f37adc4df727a0cb62196919f2228b8c03d820b0b"
+"h": "c6d9002e528551e98f3c3b46aab137be991c538c934ee6c9c0d582da14933154"
 },
 {
 "p": "img/x_pull_up.webp",
-"h": "e1c05117e87433ebf805348eb350884c8b6f350919f015126a433144caf8dacf"
+"h": "e1478eaabd1d1d3d4b8aacc1420927fec6b14489429320f3f74193822a3190a0"
 },
 {
 "p": "img/x_pulldown.webp",
-"h": "d0fcc15186d0a336e847af8161f24777fa041ead9cdb34d74d904f7b3b502750"
+"h": "64a24c48803ddc1654384fc8f2729ba93152b7ef1266b6d8d54db32303bf5406"
 },
 {
 "p": "img/x_push_up.webp",
-"h": "4639a8709f9e909690c62a27268e2f1be3221c35b10639dcfa63c15d383d2529"
+"h": "1d7c7e43746cf2ed7ba61a78f02f4f7c1a18245b2609f013a77211c38bfb5853"
 },
 {
 "p": "img/x_pushdown.webp",
-"h": "e5e9adfc57005f221deeac47dba50a717521780e03628aaf5c1301cb253f1a4d"
+"h": "affec879a58b9242954b6bd5bcc25eec20f6c4cbbcb608c19566a47fac56a2b1"
 },
 {
 "p": "img/x_rdl.webp",
-"h": "44b5a228cd9a2c461c1b011b20f00ecb4fb6f19477c938d95fa5ef00ac243b90"
+"h": "de24460e448e532c231a64283b268111c2bb385f7d6ed54858c1aae9194f27ae"
 },
 {
 "p": "img/x_reverse_curl.webp",
-"h": "0582442d7c815c75b0d4020b13dfdd72038934448a3a21d0820133e9c56795da"
+"h": "e5ef13e9f4f38bafb83a717a343ae37cac39367f305101bbec1a9bed2d98a102"
 },
 {
 "p": "img/x_seat_calf.webp",
-"h": "bb7b98aa5ce491e406c8eb9b30e901fea159009c9c601916dd549558ff86b1f2"
+"h": "6f681d8fcf6194478480098b391955e0cd8517125ef9332195978915a0326dc3"
 },
 {
 "p": "img/x_seated_curl.webp",
-"h": "3495e9e440fd190607a1916a39e14dde49151b482f8d45f49401ac48b7ddfaf9"
+"h": "3fd3c40031169e1482f845d273914057cde13cf6e93fce634dd4083ceb9ab05a"
 },
 {
 "p": "img/x_sh_press.webp",
-"h": "553dc6683a0c659ce8edcf84fad82e56454648cb6a82d51b467ec45fc99c777b"
+"h": "1a9121de883f9a9127ba0843a07a2879956b5faa53843ad8322b8c42571d3afc"
 },
 {
 "p": "img/x_smith_squat.webp",
-"h": "d0e8c87b0b0cb6ee3db62f115e88e2c986292fb59e4eefefc82b90f64b64b9b7"
+"h": "3590d014b071907d509495906b9ca9fd444e41480f10902564102bdb81edb157"
 },
 {
 "p": "img/x_squat.webp",
-"h": "29360d0be74ced9a2e7c9df2b9a7ffff352006e9cbc306e0f22676e64848c32d"
+"h": "bde49e9c8d43fa6184531881951d5e6b05941e3ba5df6c04f4494deddaa720c0"
 },
 {
 "p": "img/x_stand_calf.webp",
-"h": "fa8f8516762ad39cd7d19007e7d9f6cd47baca0ef95b813f88c33266ff1f58da"
+"h": "0544ddc738acf9a7b21f508bbaced8e9099c046afe4b56a504218ae660336b26"
 },
 {
 "p": "img/x_swing.webp",
-"h": "01b91dd5020aa916d089a3a0ce4294864149d9d87966aa935fba32b9819dcc5e"
+"h": "f9bbdbcab88c3abd8da702a73a60dd9fe37b4ff60377112b7ca58c7a6134a222"
 },
 {
 "p": "img/x_twist.webp",
-"h": "83d78bed5ae7a043bf0a7667fdb8a84ddc66e52d596be8056141f68e4826cbd9"
+"h": "3fc6cebc293f84c256f7ac97390590aa01f1705ca49616de7a132f6d5941aee8"
 },
 {
 "p": "img/x_wrist_curl.webp",
-"h": "9fa91aa290a735ed31b0814dbe1f8251c089e311222739c93e50299ef3d7858b"
+"h": "715be6c6cf3499f07fcadec44c79175b1bf203d25098961288db9cf3ebfcad89"
 },
 {
 "p": "index.html",
-"h": "0eb0dedbb18488117044a69c0896d5e912b81d8a45aa9ed6205a4f8a62e74808"
+"h": "2488c93770b25a445bab6e18b2c584c6707e911a04b40663d94f3e37160c9a6b"
 },
 {
 "p": "learn.js",
