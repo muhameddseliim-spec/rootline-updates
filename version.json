@@ -1,5 +1,5 @@
 {
-"v": 202612260052,
+"v": 202612260054,
 "needs": 2,
 "note": "The field you type in stays visible, smaller start screens",
 "files": [
@@ -9,7 +9,7 @@
 },
 {
 "p": "app.css",
-"h": "482bd76a3ebd653e8bf2d65d5b1f91e8bb5fe7f8329fb92c22e06c745e242755"
+"h": "6cbe096f42d2e4672628262fecbdca441fa5a79bcd7a7d17de5aa130b4749121"
 },
 {
 "p": "brain.js",
@@ -681,7 +681,7 @@
 },
 {
 "p": "index.html",
-"h": "42fb776befacb1f0ca35b3e9e8f00841971d8156bb4fa50890cd8f023996306a"
+"h": "b01a30de7e005e899e523104a8f42e4e28fbe52fc27c1e3a1e50715975188771"
 },
 {
 "p": "learn.js",
