@@ -1,0 +1,27 @@
+/* Swipe from the left edge to go back, like the rest of the iPhone.
+ The screen follows the finger, the one before it waits underneath, and letting go early changes nothing. */
+self.left={};
+self.snapOf=el=>{const c=el.cloneNode(true),d=document.createElement('div');c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));const f=el.querySelectorAll('input,textarea');c.querySelectorAll('input,textarea').forEach((e,i)=>{e.value=f[i].value});d.className=el.id==='pane'?'was pn':'was pg';d.inert=true;d.style.cssText='--hue:'+el.style.getPropertyValue('--hue');d.append(...c.childNodes);return{d,y:el.scrollTop}};
+self.leave=v=>{if(v==='goals/map'||$('page').hidden)return;left[v]=snapOf($('page'));const k=Object.keys(left);if(k.length>10)delete left[k[0]]};
+(()=>{const EDGE=26,W=()=>innerWidth;let s=null;
+ const btn=()=>$('pane').hidden?null:$('pane').querySelector(':scope>header>.bk');
+ const can=()=>{if(document.body.classList.contains('boot')&&$('pane').hidden)return false;if(!$('pane').hidden)return !!btn();if(document.body.classList.contains('sheeted'))return false;return trail.length>0||view.includes('/')};
+ function begin(){const pane=!$('pane').hidden,el=pane?$('pane'):view==='goals/map'?$('map'):$('page');document.activeElement?.blur?.();
+  let under=null;const t=pane&&stack.at(-2),prev=trail.at(-1)||view.split('/')[0],sn=pane?t?.snap:prev==='goals/map'?null:left[prev];
+  if(sn&&!(pane&&stack.at(-1).st?.i)){under=sn.d;$('page').parentNode.insertBefore(under,$('pane'));under.scrollTop=sn.y}
+  document.body.classList.add('swiping',pane?'sp':'sg');if(pane&&stack.length<2)document.body.classList.add('home1');
+  const sh=document.createElement('div');sh.className='shade';$('page').parentNode.insertBefore(sh,$('pane'));
+  Object.assign(s,{on:true,el,under:under||(pane&&stack.length<2?$('page'):null),own:!!under,sh,pane})}
+ const move=x=>{const p=Math.max(0,Math.min(1,x/W()));s.el.style.transform=`translate3d(${p*100}%,0,0)`;if(s.own)s.under.style.transform=`translate3d(${(p-1)*28}%,0,0)`;s.sh.style.opacity=(1-p)*.55};
+ function end(go){const q=s;s=null;const D=RM.matches?0:260,E='cubic-bezier(.2,.85,.25,1)';for(const e of[q.el,q.own&&q.under,q.sh])if(e)e.style.transition=`transform ${D}ms ${E},opacity ${D}ms ${E}`;q.el.offsetWidth;s=q;move(go?W():0);s=null;
+  busy=true;setTimeout(()=>{if(go){document.body.classList.add('still');if(q.pane)btn()?.click();else goBack()}
+   for(const e of[q.el,q.under,q.sh])if(e){e.style.transition=e.style.transform='';e.style.opacity=''}q.sh.remove();if(q.own)q.under.remove();document.body.classList.remove('swiping','sp','sg','home1');requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.remove('still')));busy=false},D+10)}
+ let busy=false;
+ // the goal map moves under a finger too, so an edge touch belongs to going back
+ document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.clientX<EDGE&&e.target.closest?.('#stage')&&can())e.stopPropagation()},true);
+ document.addEventListener('touchstart',e=>{if(s?.on)return end(false);s=null;if(busy||e.touches.length>1)return;const t=e.touches[0];if(t.clientX>EDGE||!can())return;s={x:t.clientX,y:t.clientY,lx:t.clientX,lt:e.timeStamp,v:0}},{passive:true});
+ document.addEventListener('touchmove',e=>{if(!s)return;const t=e.touches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;
+  if(!s.on){if(Math.abs(dy)>10&&Math.abs(dy)>dx){s=null;return}if(dx<7)return;if(e.cancelable)e.preventDefault();begin()}
+  if(e.cancelable)e.preventDefault();const dt=e.timeStamp-s.lt;if(dt>0)s.v=.6*(t.clientX-s.lx)/dt+.4*s.v;s.lx=t.clientX;s.lt=e.timeStamp;move(dx)},{passive:false});
+ const up=e=>{if(!s)return;if(!s.on){s=null;return}const p=(s.lx-s.x)/W();end(e.type==='touchend'&&(s.v>.35||(p>.38&&s.v>-.2)))};
+ document.addEventListener('touchend',up);document.addEventListener('touchcancel',up)})();

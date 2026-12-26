@@ -1,0 +1,66 @@
+/* Claude can send goals, habits, words and guides from a chat.
+ Each parcel is locked with a code that only this phone and that chat hold. Nothing goes in without a yes, and nothing leaves the phone by itself. */
+const Link={
+ HOST:'https://raw.githubusercontent.com/muhameddseliim-spec/rootline-updates/inbox/inbox.json',last:0,note:'',
+ r:()=>ls.get('rl.link')||{},w(o){ls.set('rl.link',{...Link.r(),...o})},
+ tidy:c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1'),
+ async key(c){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('rootline-link:'+c));return crypto.subtle.importKey('raw',b,'AES-GCM',false,['decrypt'])},
+ async open(k,m){const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u(m.iv),additionalData:new TextEncoder().encode(m.id)},k,u(m.c))))},
+ // ok, off (no internet), wrong (the code opens nothing)
+ async check(code){const c=code||Link.r().code;if(!c)return'none';Link.last=Date.now();let d;
+  try{const r=await fetch(Link.HOST+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return'off';d=await r.json()}catch(e){Link.last=0;return'off'}
+  const k=await Link.key(c),q=Link.r(),seen=new Set(code?[]:q.seen||[]),wait=code?[]:[...(q.wait||[])];let good=0,fresh=0;
+  for(const m of (d.box||[]).slice(-20)){if(seen.has(m.id)||wait.some(w=>w.id===m.id)){good++;continue}
+   try{const p=await Link.open(k,m);good++;const it=(p.items||[]).map(Link.clean).filter(Boolean).slice(0,60);seen.add(m.id);if(it.length){wait.push({id:m.id,note:Link.s(p.note,200),items:it});fresh++}}catch(e){}}
+  if(code&&!good)return'wrong';
+  Link.w({code:c,seen:[...seen].slice(-60),wait});if(fresh){if(!stack.length)refresh();toast('Claude sent you something')}return'ok'},
+ s:(x,n)=>typeof x==='string'?x.trim().slice(0,n):'',
+ // only shapes the app knows get through
+ clean(x){const s=Link.s;if(!x||typeof x!=='object')return null;let n=0;
+  const tree=(a,d)=>(Array.isArray(a)?a:[]).slice(0,12).map(k=>{const o=typeof k==='string'?{text:k}:k||{},t=s(o.text,160);if(!t||++n>60)return null;return{text:t,step:!!o.step,kids:d<4&&!o.step?tree(o.kids,d+1):[]}}).filter(Boolean);
+  if(x.t==='goal'){const text=s(x.text,160);return text?{t:'goal',text,to:s(x.to,40),kids:tree(x.kids,0)}:null}
+  if(x.t==='habit'){const name=s(x.name,60),bad=!!x.bad;return name?{t:'habit',name,bad,sec:SEC[x.sec]?x.sec:'goals',target:bad?1:Math.max(1,Math.min(999,parseInt(x.target)||1)),unit:['times','minutes','pages','glasses','words'].includes(x.unit)?x.unit:'times',cue:s(x.cue,60),swap:s(x.swap,90),days:Array.isArray(x.days)&&x.days.length?[0,1,2,3,4,5,6].filter(d=>x.days.includes(d)):[0,1,2,3,4,5,6]}:null}
+  if(x.t==='daily'){const text=s(x.text,80);return text&&DT[x.side]?{t:'daily',side:x.side,text}:null}
+  if(x.t==='words'){const w=(Array.isArray(x.words)?x.words:[]).slice(0,3000).filter(Array.isArray).map(w=>[s(w[0],120),s(w[1],200)]).filter(w=>w[0]&&w[1]);return w.length>3?{t:'words',title:s(x.title,80)||'Words from Claude',from:s(x.from,20)||langOf(w),words:w}:null}
+  if(x.t==='guide'){const p=(Array.isArray(x.parts)?x.parts:[]).slice(0,40).map(p=>({h:s(p?.h,90),x:s(p?.x,9000)})).filter(p=>p.x);return p.length?{t:'guide',title:s(x.title,80)||'Guide from Claude',parts:p}:null}
+  if(x.t==='routine'){const xs=(Array.isArray(x.xs)?x.xs:[]).filter(i=>typeof i==='string'&&G.list().some(e=>e.id===i)).slice(0,14);return xs.length&&s(x.name,40)?{t:'routine',name:s(x.name,40),xs}:null}
+  return null},
+ word:{goal:'Goal',habit:'Habit',daily:'Daily task',words:'Word list',guide:'Guide to read',routine:'Workout'},
+ name:x=>x.text||x.name||x.title,
+ sub(x){const c=a=>a.reduce((n,k)=>n+1+c(k.kids),0);const g=x.to&&rec('goals',x.to);return x.t==='goal'?(g?'Goes inside a goal you have, ':'')+(c(x.kids)?plural(c(x.kids),'branch','branches'):'No steps yet'):x.t==='habit'?(x.bad?'Drop it, ':'')+SEC[x.sec].n:x.t==='daily'?dName(x.side)+', every day':x.t==='words'?x.words.length+' words':x.t==='guide'?plural(x.parts.length,'part'):plural(x.xs.length,'exercise')},
+ // puts one thing in and returns how to take it out
+ async put(x){const id=uid(),now=Date.now();
+  if(x.t==='goal'){const old=x.to&&rec('goals',x.to),nodes=[],grow=(a,p)=>a.forEach(k=>{const i=uid();nodes.push({id:i,p,...(k.step?{kind:'step'}:{}),text:k.text,done:0});grow(k.kids,i)});
+   if(old){const was=clone(old),g=clone(old);grow(x.kids,g.nodes.find(n=>!n.p).id);g.nodes.push(...nodes);save('goals',g);return()=>save('goals',was)}
+   grow(x.kids,id+'r');save('goals',{id,hue:HUES[all('goals').length%HUES.length],created:now,nodes:[{id:id+'r',p:null,kind:'goal',text:x.text,done:0},...nodes]});return()=>drop('goals',id)}
+  if(x.t==='habit'){const{t,bad,...o}=x;save('habits',{id,created:now,log:{},trig:{},...o,kind:bad?'bad':'good'});return()=>drop('habits',id)}
+  if(x.t==='daily'){Daily.add(x.side,x.text);const m=Daily.r().mine.at(-1).id;return()=>{const r=Daily.r();r.mine=r.mine.filter(y=>y.id!==m);delete r.on[m];save('within',r)}}
+  if(x.t==='words'){const it=save('items',{id,type:'words',title:x.title,created:now,words:x.words,from:x.from});L.start(it,10);return()=>{drop('items',id);drop('prog',id)}}
+  if(x.t==='guide'){const pages=x.parts.map(p=>(p.h?p.h+'\n\n':'')+p.x),it={id,type:'skill',title:x.title,created:now,n:pages.length,chapters:x.parts.map((p,i)=>({p:i+1,t:p.h||'Part '+(i+1)}))};for(let i=0;i<pages.length;i+=10)await Texts.put(it,i/10,pages.slice(i,i+10));save('items',it);L.start(it,1);return()=>{drop('items',id);drop('prog',id)}}
+  if(x.t==='routine'){save('gym',{id:'t'+id,name:x.name,xs:x.xs});return()=>drop('gym','t'+id)}
+  return()=>{}},
+ all:()=>(Link.r().wait||[]).flatMap(w=>w.items.map((x,i)=>({x,k:w.id+'.'+i}))),
+ card(){const n=Link.all().length;return n?{s:'goals',from:'From Claude',t:n===1?Link.name(Link.all()[0].x):n+' new things for you',sub:'Look, then add what you like',pic:'s_goal',done:false,cta:'See',act:()=>pane('inbox',{}),go:()=>pane('inbox',{})}:null},
+ // what the person chose to copy for Claude. Nothing is sent
+ text(o){const L0=[];if(o.goals){L0.push('GOALS');for(const g of Goals.live()){const w=(n,d)=>{L0.push('  '.repeat(d)+(d?'':'['+g.id+'] ')+(n.kind==='step'?'(step) ':'')+n.text+(n.done?' (done)':''));Goals.kids(g,n.id).forEach(k=>w(k,d+1))};w(Goals.top0(g),0)}}
+  if(o.habits){L0.push('HABITS');all('habits').forEach(x=>L0.push((x.kind==='bad'?'Drop: ':'Build: ')+x.name+', '+x.target+' '+x.unit+', '+x.sec));L0.push('DAILY TASKS');DKF.forEach(d=>Daily.on(d).forEach(x=>L0.push(dName(d)+': '+x.t)))}
+  if(o.gym){L0.push('LAST WORKOUTS');all('gym').filter(x=>x.id[0]==='w'&&x.t1).sort((a,b)=>b.t1-a.t1).slice(0,10).forEach(w=>L0.push(dk(w.t1)+' '+w.ex.map(e=>G.ex(e.x).n+' '+e.sets.map(s=>s.w+'x'+s.r).join(' ')).join('; ')))}
+  if(o.learn){L0.push('LEARN');all('items').forEach(x=>L0.push(x.title+', '+(x.words?x.words.length+' words':x.n+' parts')))}
+  return'My Rootline, for Claude\n'+L0.join('\n')}
+};
+Panes.inbox=st=>{const A=Link.all();st.no??={};
+ if(st.done)return{body:[pic('s_goal','big'),h('h2',{},st.done+' added'),h('p',{class:'say'},'You will find them in their own sections'),h('div',{class:'btns'},main('Done',closeAll),alt('Undo',()=>{(st.undo||[]).reverse().forEach(f=>{try{f()}catch(e){}});Link.w({wait:st.was});st.done=0;st.undo=null;draw(true);refresh()}))]};
+ if(!A.length)return{body:[pic('s_goal','big'),h('h2',{},'Nothing new'),h('p',{class:'say'},'When you ask Claude to add something, it shows up here'),h('div',{class:'btns'},main('Close',closeAll))]};
+ const pick=A.filter(a=>!st.no[a.k]);
+ const tree=(a,d)=>a.map(k=>[h('p',{class:'lk',dir:AR.test(k.text)?'rtl':'ltr',style:'--d:'+d},k.step?h('i',{},'Step'):null,k.text),tree(k.kids,d+1)]);
+ return{body:[h('h2',{},'Claude sent you this'),(Link.r().wait||[]).map(w=>w.note&&ut('p','say',w.note)),h('div',{class:'dts',style:'margin-top:16px'},A.map(({x,k})=>{const on=!st.no[k],op=st.open===k,more=x.t==='goal'?x.kids.length:x.t==='words'||x.t==='guide'||x.t==='routine';
+  return[h('div',{class:'dt lkr'+(on?' on':'')},h(more?'button':'div',{class:'tx','aria-expanded':more?String(op):null,on:more?()=>{st.open=op?null:k;draw()}:null},h('small',{},Link.word[x.t]),ut('b','',Link.name(x)),h('small',{},Link.sub(x)+(more?op?', hide':', see it':''))),h('button',{class:'sw',role:'switch','aria-checked':String(on),'aria-label':'Add '+Link.name(x),on:()=>{st.no[k]=on;draw()}},h('i'))),
+   op&&h('div',{class:'lkb'},x.t==='goal'?tree(x.kids,0):x.t==='words'?x.words.slice(0,8).map(w=>h('p',{class:'lk',dir:'auto'},w[0]+' = '+w[1])):x.t==='guide'?x.parts.map(p=>h('p',{class:'lk',dir:'auto'},p.h||p.x.slice(0,80))):x.xs.map(i=>h('p',{class:'lk'},G.ex(i).n)))]})),
+  h('div',{class:'btns'},main(st.busy?'Adding':pick.length?'Add '+(pick.length===1?'it':pick.length+' things'):'Remove all of it',async()=>{if(st.busy)return;st.busy=1;draw();st.was=clone(Link.r().wait||[]);st.undo=[];for(const a of pick)try{st.undo.push(await Link.put(a.x))}catch(e){}st.busy=0;Link.w({wait:[]});st.done=st.undo.length;if(!st.done){closeAll();return}draw(true)}),alt('Decide later',closeAll))]}};
+Panes.link=st=>{const q=Link.r(),on=!!q.code;st.o??={goals:1,habits:1};
+ const share=[h('div',{class:'lbl',style:'margin-top:30px'},'Show Claude where you are'),h('p',{class:'say'},'Copies what you choose as text. You paste it in the chat, nothing is sent by itself'),h('div',{class:'chips'},[['goals','Goals'],['habits','Habits'],['gym','Workouts'],['learn','Learn']].map(([k,t])=>h('button',{'aria-pressed':String(!!st.o[k]),on:()=>{st.o[k]=!st.o[k];draw()}},t))),h('div',{class:'btns'},alt('Copy for Claude',async()=>{const t=Link.text(st.o);try{await navigator.clipboard.writeText(t);toast('Copied. Paste it in your chat')}catch(e){st.out=t;draw()}})),st.out&&(()=>{const a=h('textarea',{rows:4,readonly:true,'aria-label':'Text for Claude'});a.value=st.out;return a})()];
+ const go1=async()=>{const c=Link.tidy(st.code);if(c.length<20){st.err='The code is longer than this. Copy all of it from the chat';return draw()}st.err='';st.busy=1;draw();const r=await Link.check(c).catch(()=>'off');st.busy=0;if(r==='ok'){st.code='';draw(true);if(Link.all().length)pane('inbox',{});return}st.err=r==='off'?'Could not connect. Check your internet and try again':'This code does not open anything. Copy it again from the chat';draw()};
+ return{body:on?[pic('s_goal','mid'),h('h2',{},'Connected to Claude'),h('p',{class:'say'},'Ask in the chat, like add three goals for my German. It reaches you here in a few minutes and waits for your yes'),h('div',{class:'btns'},Link.all().length?main('See what Claude sent',()=>pane('inbox',{})):main(st.busy?'Checking':'Check now',async()=>{if(st.busy)return;st.busy=1;draw();const r=await Link.check().catch(()=>'off');st.busy=0;draw();if(r==='off')toast('Could not connect. Try again');else if(Link.all().length)pane('inbox',{});else toast('Nothing new yet')})),share,h('button',{class:'txt',style:'margin-top:22px;padding:0',on:()=>{ls.set('rl.link',{});draw(true);toast('Disconnected')}},'Disconnect')]
+  :[pic('s_goal','mid'),h('h2',{},'Connect to Claude'),h('p',{class:'say'},'Paste the code Claude gave you. After that, what you ask for in the chat comes here and waits for your yes'),h('form',{},field(st,'code',{ph:'Your code',max:60,label:'Connection code'}),h('button',{class:'btn main'},st.busy?'Wait':'Connect')),st.err&&h('p',{class:'quote',role:'alert'},st.err),h('p',{class:'say',style:'margin-top:18px'},'What Claude sends travels locked, and only this phone can open it. Claude cannot read your phone')],
+  after(el){const f=el.querySelector('form');if(f)f.onsubmit=e=>{e.preventDefault();go1()}}}};
+if(self.Native){const t=()=>{if(document.visibilityState==='visible'&&Date.now()-Link.last>9e4)Link.check().catch(()=>{})};setInterval(t,3e4);document.addEventListener('visibilitychange',t);setTimeout(t,1500)}

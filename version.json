@@ -1,7 +1,7 @@
 {
-"v": 202612260149,
+"v": 202612260506,
 "needs": 2,
-"note": "Connect Rootline to Claude, in Settings",
+"note": "Swipe back like iPhone, and a glass bar",
 "files": [
 {
 "p": "analysis.js",
@@ -9,7 +9,7 @@
 },
 {
 "p": "app.css",
-"h": "61700d3c3122c2bd1b42c52bfb189b7f54491888a0575c596de28fc77a435896"
+"h": "d8f669d19a1057e8dfb68573319402a179f474f983949c5f4d450458c995e7d4"
 },
 {
 "p": "brain.js",
@@ -17,7 +17,7 @@
 },
 {
 "p": "core.js",
-"h": "08d196ff8b58201fa0e57c1b300db91ad944e6563bebf87fd7bb3cd19ae7fdd7"
+"h": "908069736de88d9d7f4631adf02b73de8694d6ff1d7197658e0aa21062da1686"
 },
 {
 "p": "daily.js",
@@ -61,7 +61,7 @@
 },
 {
 "p": "home.js",
-"h": "5d2a4b0a080133a072bb3a7084a04905157077d2022d911fcb56d2b096299ed0"
+"h": "e393339fc8aadf9bdd04a2476cc471bbe396eaac921037ac9ffc9e1dc5c10b7e"
 },
 {
 "p": "img/d_character.webp",
@@ -681,7 +681,7 @@
 },
 {
 "p": "index.html",
-"h": "1fdc1fff38dd62eb9a8afae16e56293b35df485fbf45aa80b9f48cc5047a362c"
+"h": "54468470e00429513a30900d769e731d3601c6987fa41af372ee17c275a95f1a"
 },
 {
 "p": "learn.js",
@@ -705,7 +705,7 @@
 },
 {
 "p": "link.js",
-"h": "de5d5d1761772938f9a3b220aa54e8c01de7114bb37701fed31d9119dc5cf80b"
+"h": "a4d68de0ccf7f2b5bb6c9c867497a0aa15fd74f53ae3ac2ae9b526b5bc1e8409"
 },
 {
 "p": "map.js",
@@ -722,6 +722,10 @@
 {
 "p": "pdfread.js",
 "h": "3742504c212477a35e376ff17ba22ac37434cb051adee47a18adc67ee195cff3"
+},
+{
+"p": "swipe.js",
+"h": "8f1a8fb4c49efd54a4ff9a836c054780424d25c331cf5034000358156312d6a3"
 },
 {
 "p": "track.js",
