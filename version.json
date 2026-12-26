@@ -1,7 +1,7 @@
 {
-"v": 202612251801,
+"v": 202612260052,
 "needs": 2,
-"note": "Arabic letters fixed in your word lists",
+"note": "The field you type in stays visible, smaller start screens",
 "files": [
 {
 "p": "analysis.js",
@@ -9,7 +9,7 @@
 },
 {
 "p": "app.css",
-"h": "9290dc872870abdaaab814793c5952f5ba15b56e2ec74698a848c3d9c3d37eab"
+"h": "482bd76a3ebd653e8bf2d65d5b1f91e8bb5fe7f8329fb92c22e06c745e242755"
 },
 {
 "p": "brain.js",
@@ -61,7 +61,7 @@
 },
 {
 "p": "home.js",
-"h": "cdb74b4a29f52e762268b31bc279f3cab88dcfd3a2dc2b41358297910cbb9ea3"
+"h": "23d4750d6d93b36bdabea5b21fff9cbd01f3d4b47485fee444eabc91bddd9460"
 },
 {
 "p": "img/d_character.webp",
@@ -681,7 +681,7 @@
 },
 {
 "p": "index.html",
-"h": "ce48bc4aebf7fa221fe2eac668b299fab3edcebdd5af746454b57e8fb22c2176"
+"h": "42fb776befacb1f0ca35b3e9e8f00841971d8156bb4fa50890cd8f023996306a"
 },
 {
 "p": "learn.js",
@@ -705,7 +705,7 @@
 },
 {
 "p": "map.js",
-"h": "594e0a744ffd1612ffe624991961d64ccc58f309cc852d6eebfd4737cf8380dc"
+"h": "815e0b5bfa539e0125fec380ebafb8e0a860d84e2966d6a2ec62dd3cdf446849"
 },
 {
 "p": "move.js",

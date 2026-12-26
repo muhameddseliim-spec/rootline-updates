@@ -1,0 +1,86 @@
+/* Today, Goals hub, welcome, navigation and start up. */
+let view='home',tab='home',trail=[];
+const IC={home:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.400 1.400M17 17l1.400 1.400M5.600 18.400L7 17M17 7l1.400-1.400"/></svg>',goals:'<svg viewBox="0 0 24 24"><path d="M3 19l6-11 4 6 2-3 6 8z"/><path d="M9 8V4l4 1.500L9 7"/></svg>',within:'<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.500"/><path d="M4 20c.4-5 3.200-7 8-7s7.600 2 8 7"/></svg>',learn:'<svg viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500V19"/></svg>',analysis:CHART};
+const TB=[['home','Today'],['goals','Goals'],['within','Prime'],['learn','Learn'],['analysis','Analytics']];
+const wants=s=>{const c=me().secs;return !c||c.includes(s)};
+
+/* everything due today, each with a picture. Missions stay apart because they lead the page */
+function tasks(){const t=today(),o=[],ev=events(t,t),add=(s,x)=>o.push({s,...x});
+ {const nx=G.next(),did=G.done().find(w=>w.day===t),a=G.active();if(a)add('within',{cta:'Continue',t:'Continue your workout',sub:a.name,pic:'d_fitness',go:()=>pane('workout',{})});else if(did)add('within',{t:did.name||'Workout',sub:'Workout',pic:'d_fitness',done:true,go:()=>pane('session',{id:did.id})});else if(nx?.i===0)add('within',{cta:'Train',t:nx.r.name,sub:plural(nx.r.xs.length,'exercise'),pic:'g_'+G.tg(nx.r),go:()=>pane('routine',{id:nx.r.id})})}
+ {const L0=Goals.live().filter(g=>!Goals.top0(g).done);ev.filter(e=>e.s==='goals'&&/goal|step|blocker/.test(e.k)).slice(-2).forEach(e=>add('goals',{t:e.l,sub:KN[e.k],pic:'s_goal',done:true,go:()=>openGoal(e.ref)}));
+  L0.slice(0,2).forEach(g=>{const m=Goals.moves(g)[0];if(!m)return;const root=!m.n.p,top=Goals.top0(g).text;add('goals',{t:m.n.text,pic:'s_goal',sub:m.s==='ready'?top:m.s==='check'?(root?'Did you reach it':'Is it solved now'):root?'Find what blocks this goal':'Find what is behind this',go:()=>openGoal(m.n.id,m.s==='check'?'after':m.s==='dig'?(root?'block':'can'):'node'),tick:m.s==='ready'&&(()=>{const p=Goals.finish(m.n.id);render();if(p)toast('Cleared. See what it opens in Goals')})})});
+  if(!Goals.live().length&&wants('goals'))add('goals',{cta:'Start',t:'Set your first goal',sub:'Two minutes',pic:'s_goal',go:()=>go('goals')})}
+ {const A=L.active();let n=0;for(const[it,p]of A){const im='l_'+(it.type==='words'?'words':it.type);p.tasks.filter(k=>!k.done||k.done===t).slice(0,2).forEach(k=>add('learn',{t:k.t,sub:'From '+it.title,pic:im,done:!!k.done,go:()=>pane('ltask',{id:it.id,t:k.id})}));if(n>=2)continue;const did=ev.some(e=>e.ref===it.id&&(it.type==='words'?e.k==='review':e.k==='read'||e.k==='quiz'));if(it.type==='words'){const d=L.due(it,p).length;if(d||did){n++;add('learn',{cta:'Practice',t:'Practice '+(did?'your words':Math.min(10,d)+' words'),sub:it.title,pic:im,done:did,go:()=>did?pane('item',{id:it.id,tab:'test'}):go2test(it,p)})}}else{const c=L.cur(it,p);if(c||did){n++;add('learn',{cta:'Read',t:did?'Read a part of '+it.title:'Read '+c.name.replace(/^P/,'p'),sub:did?'Done today':it.title,pic:im,done:did,go:()=>c?pane('read',{id:it.id,i:c.i}):pane('item',{id:it.id,tab:'test'})})}}}
+  if(!A.length&&wants('learn'))add('learn',{cta:'Choose',t:'Choose something to learn',sub:'A language, a book or a skill',pic:'s_book',go:()=>go('learn')})}
+ H.list().filter(x=>H.due(x,t)).forEach(x=>add(secOf(x),{hab:1,t:x.name,sub:x.log[t]<0?'Slipped today':H.sub(x),pic:H.pic(x),done:H.done(x,t),off:x.log[t]<0,go:()=>pane('habitView',{id:x.id}),tick:()=>H.tap(x)}));
+ return o}
+const openGoal=(id,t)=>{go('goals/map');Goals.go(id,t)};
+
+/* the row on Today mixes every section, one from each before a second from any */
+function mixed(T){const q={within:mList(),goals:[],learn:[],gym:[],daily:Daily.cards()};for(const t of T){const gym=t.s==='within';q[gym?'gym':t.s].push({s:t.s,from:gym?'Fitness':SEC[t.s].n,t:t.t,sub:t.sub,pic:gym?'d_fitness':t.pic,done:t.done,go:t.go,act:t.tick||null,cta:t.tick?'I did it':t.cta||'Open'})}
+ const o=[],K=['within','goals','daily','gym','learn'];for(let i=0;K.some(k=>q[k][i]);i++)for(const k of K)if(q[k][i])o.push(q[k][i]);return o}
+/* Today: missions first, then a short list. Nothing else */
+function homePage(){const m=me(),A=tasks(),T=A.filter(t=>t.hab),cards=mixed(A.filter(t=>!t.hab)),left=T.filter(t=>!t.done&&!t.off),dn=T.filter(t=>t.done).length+cards.filter(c=>c.done).length,n=T.length+cards.length,hr=new Date().getHours(),L0=left.length+cards.filter(c=>!c.done).length;
+ return[h('div',{class:'hm'},h('div',{},h('p',{class:'say'},(hr<5?'Late night':hr<12?'Good morning':hr<18?'Good afternoon':'Good evening')+(m.name?', '+m.name:'')),h('h1',{},L0?L0+' left today':'Today is done')),h('button',{class:'ico me','aria-label':'Settings',on:()=>pane('settings',{name:me().name})},(m.name||'M').trim().charAt(0).toUpperCase())),
+ h('div',{style:'margin-top:16px','aria-label':dn+' of '+n+' done',role:'img'},bar(n?dn/n:0,'#f4f6f8')),
+ cardRow('home',cards,'Missions'),
+ tracker(),
+ !L0&&h('div',{class:'card pc',style:'margin-top:22px'},pic('s_day'),h('span',{},h('b',{},'Leave it here'),h('small',{},'Tomorrow starts fresh')))]}
+
+Panes.settings=st=>{const m=me(),put=o=>{save('me',{...me(),...o});draw()};return{body:[h('h2',{},'Settings'),h('label',{class:'lbl',for:'f_name'},'Your name'),field(st,'name',{max:30,ph:'Name',go:()=>save('me',{...me(),name:st.name.trim()})}),h('div',{class:'lbl'},'Time for missions each day'),pickOne([[10,'10 min'],[20,'20 min'],[40,'40 min']],m.min||20,v=>{const p=W.p();if(p)save('within',{...p,min:v});put({min:v})}),
+ h('div',{class:'lbl'},'The men in the pictures'),pickOne([['glass','Glass'],['solid','Solid']],m.guy||'glass',v=>put({guy:v})),
+ h('div',{class:'lbl'},'Gym weights'),pickOne([['kg','Kilograms'],['lb','Pounds']],G.u(),v=>{save('gym',{...G.set(),unit:v});draw()}),h('div',{class:'lbl'},'Rest between sets'),pickOne([[60,'1 min'],[90,'1:30'],[120,'2 min'],[180,'3 min']],G.set().rest,v=>{save('gym',{...G.set(),rest:v});draw()}),
+ self.Native&&Native.rows(draw),h('p',{class:'say',style:'margin-top:26px'},self.Native?'Everything you write stays on this iPhone':cloudToo?'Everything you write is private to your account and saved to it':'You are saving on this device only'),h('p',{class:'say'},Brain.ok?'AI questions are on':'AI is not available right now. Basic questions are used'),h('div',{class:'btns'},alt('Move my data',()=>pane('move',{})),alt('See the welcome again',()=>{stack=[];pane('welcome',{i:0,name:me().name||'',min:me().min||20,again:1})}))]}};
+
+/* ---------- welcome ---------- */
+Panes.welcome=st=>{const had=Goals.live().length>0,steps=['hi','name','min',...(had?[]:['goal'])],s=steps[st.i]||'hi',N=steps.length-1,nx=()=>{if(st.i>=N)return end();st.i++;draw(true)};
+ const end=()=>{const seen=me().on;save('me',{...me(),id:'me',on:me().on||today(),name:(st.name||'').trim(),min:st.min});const p=W.p();if(p&&p.min!==st.min)save('within',{...p,min:st.min});if((st.goal||'').trim())Goals.make(st.goal.trim());document.body.classList.remove('boot');view=tab='home';trail=[];closeAll();show(true);if(!seen)toast('Your first mission is ready')};
+ const V={hi:()=>[h('div',{class:'wel'},pic('welcome')),h('h2',{},'Pull your life together'),h('p',{class:'say'},'Your goals, the man you are and what you learn. A little of each, every day'),h('div',{class:'btns'},main('Begin',nx),self.Native&&!me().on&&alt('I already use Rootline',()=>pane('move',{})))],
+  name:()=>[pic('s_man','big'),h('h2',{},'What should we call you'),h('form',{},field(st,'name',{ph:'Your name',max:30,focus:true}),h('button',{class:'btn main'},'Next'))],
+  min:()=>[pic('s_day','big'),h('h2',{},'How much time do you have each day'),h('div',{class:'opts'},[[10,'10 minutes','One mission'],[20,'20 minutes','Two missions'],[40,'40 minutes','Three missions']].map(([k,t,d])=>h('button',{'aria-pressed':String(st.min===k),on:()=>{st.min=k;nx()}},t,h('small',{},d))))],
+  goal:()=>[pic('s_goal','big'),h('h2',{},'One goal that matters this year'),h('p',{class:'say'},'Next we help you find what is in its way'),h('form',{},field(st,'goal',{ph:'Launch my own app',max:160,focus:true}),h('button',{class:'btn main'},'Finish')),h('div',{class:'btns'},alt('Skip for now',end))]};
+ return{lock:!st.again,step:st.i?[st.i,N]:null,prev:st.i>0&&(()=>{st.i--;draw(true)}),body:[h('div',{class:'ob '+s},V[s]())],after(el){const f=el.querySelector('form');if(f)f.onsubmit=e=>{e.preventDefault();nx()}}}};
+
+/* ---------- navigation: go adds a step, goBack takes it back ---------- */
+const PG={home:homePage,goals:goalsPage,'goals/habits':()=>habitsPage('goals'),within:withinPage,'within/habits':()=>habitsPage('within'),'within/missions':WV.missions,'within/lessons':WV.lessons,'within/progress':WV.progress,'within/journal':WV.journal,'within/fitness':fitnessPage,'within/train':trainPage,'within/gains':gainsPage,'within/body':bodyPage,'within/food':foodPage,'within/activity':activityPage,learn:learnPage,'learn/habits':()=>habitsPage('learn'),analysis:analysisPage};
+const okV=v=>!!PG[v]||v==='goals/map',toHash=v=>'#'+v.replace('/','-'),fromHash=()=>{const v=location.hash.slice(1).replace('-','/');return okV(v)?v:null};
+function tabs(){$('tabs').replaceChildren(...TB.map(([k,t])=>h('button',{'aria-current':tab===k?'page':null,style:'--hue:'+(SEC[k]?.c||'#f4f6f8'),on:()=>go(k)},h('span',{class:'i',svg:IC[k]}),t)))}
+function render(top){if(view==='goals/map'||document.body.classList.contains('boot'))return;const p=$('page'),y=p.scrollTop,sx=[...p.querySelectorAll('.cards,.strip')].map(e=>e.scrollLeft);p.style.setProperty('--hue',(SEC[tab]||{c:'#f4f6f8'}).c);p.replaceChildren(h('div',{class:tab==='analysis'?'wide':''},PG[view]()));p.scrollTop=top?0:y;if(!top)[...p.querySelectorAll('.cards,.strip')].forEach((e,i)=>e.scrollLeft=sx[i]||0);segs(p);wire(p)}
+const segs=r=>r.querySelectorAll('.seg,.strip.small').forEach(s=>{const b=s.querySelector('[aria-pressed=true]');if(b)s.scrollLeft=b.offsetLeft-s.offsetLeft-(s.clientWidth-b.offsetWidth)/2});
+const wire=p=>{const f=p.querySelector('#stepf');if(f)f.onsubmit=e=>{e.preventDefault();const r=clone(fr(fday()));r.steps=Math.min(99999,Math.max(0,parseInt($('f_steps').value.replace(/[^0-9]/g,''))||0));save('gym',r);document.activeElement?.blur();render();toast('Steps saved')}};
+function show(top){tab=view.split('/')[0];if(view==='goals/map'){$('page').hidden=true;if($('map').hidden)Goals.show()}else{if(!$('map').hidden)Goals.hide();$('page').hidden=false;render(top)}tabs()}
+const shut=()=>{$('toast').hidden=true;if(stack.length){stack=[];$('pane').hidden=true;$('pane').replaceChildren();document.body.classList.remove('paned');$('page').inert=$('map').inert=false}};
+function go(v){shut();if(v===view)return show(true);trail.push(view);if(trail.length>40)trail.shift();view=v;try{history.pushState(null,'',toHash(v))}catch(e){}show(true)}
+function goBack(){shut();const p=trail.pop();view=p||(view.includes('/')?view.split('/')[0]:'home');try{history.replaceState(null,'',toHash(view))}catch(e){}show(true)}
+addEventListener('popstate',()=>{const v=fromHash()||'home';if(v===view||document.body.classList.contains('boot'))return;shut();if(trail[trail.length-1]===v)trail.pop();view=v;show(true)});
+$('mback').onclick=()=>goBack();
+addEventListener('keydown',e=>{if(!stack.length)return;if(e.key==='Escape'&&stack[0].name!=='welcome')return stack.length>1?back():closeAll();
+ if(e.key==='Tab'){const f=[...$('pane').querySelectorAll('button:not(:disabled),input,textarea,select,a')].filter(x=>x.offsetParent);if(!f.length)return;const a=document.activeElement;if(e.shiftKey&&(a===f[0]||!$('pane').contains(a))){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&(a===f.at(-1)||!$('pane').contains(a))){e.preventDefault();f[0].focus()}}});
+/* the keyboard. iOS makes the visible area smaller and also slides it, so every screen follows both, then brings the field into view */
+const Keys=(()=>{const vv=window.visualViewport,R=document.documentElement;let open=false,t1,t2,back=0;
+ const typing=()=>{const e=document.activeElement;return e&&e.matches?.('textarea,input:not([type=checkbox],[type=range],[type=file])')?e:null};
+ const fit=()=>{if(!vv||vv.scale>1.05)return;const k=innerHeight-vv.height;open=k>120&&!!typing();
+  // iOS reports no clock area while the keyboard is up, so the last real one is kept
+  if(k<60){R.classList.remove('keys');const t=parseFloat(getComputedStyle($('page')).paddingTop)-14;if(t>=0)R.style.setProperty('--t0',t+'px')}
+  R.classList.toggle('keys',open);R.style.setProperty('--vt',(open?vv.offsetTop:0)+'px');R.style.setProperty('--vb',(open?k-vv.offsetTop:0)+'px')};
+ const show=()=>{fit();const e=open&&typing();if(!e)return;const box=e.closest('#pane,#page');if(!box)return;const r=e.getBoundingClientRect(),b=box.getBoundingClientRect(),
+   top=b.top+(box.id==='pane'?118:70),bot=b.top+box.clientHeight-64-16;
+  // iOS may have scrolled for no reason. Go back to the top when the field fits there
+  if(box.scrollTop>0&&r.top+box.scrollTop+Math.min(r.height+58,120)<bot){box.scrollTop=0;if(vv.offsetTop>1)scrollTo(0,0);return}
+  // a tall box shows its first lines, a small field sits a little above the middle
+  if(r.top<top||Math.min(r.bottom+58,r.top+120)>bot)box.scrollTop+=r.top-Math.max(top,Math.min(b.top+box.clientHeight*.38,bot-Math.min(r.height+58,120)));
+  if(vv.offsetTop>1&&Date.now()-back>400){back=Date.now();scrollTo(0,0)}};
+ const soon=()=>{fit();clearTimeout(t1);clearTimeout(t2);t1=setTimeout(show,60);t2=setTimeout(show,380)};
+ vv?.addEventListener('resize',soon);vv?.addEventListener('scroll',soon);addEventListener('focusin',()=>{if(typing())soon()});addEventListener('focusout',()=>setTimeout(()=>{if(!typing()){fit();scrollTo(0,0)}},120));
+ fit();return{fit,show}})();
+let day0=today();setInterval(()=>{if(today()!==day0){day0=today();if(!stack.length)render()}},30000);
+
+/* ---------- start ---------- */
+let held=null;
+function begin(){if(!me().on){pane('welcome',held?.stack?.[0]?.name==='welcome'?held.stack[0].st:{i:0,name:'',min:20});return}
+ try{mendLists()}catch(e){}
+ document.body.classList.remove('boot');view=(okV(held?.view)&&held.view)||fromHash()||'home';trail=held?.trail||[];show(true);if(held?.map&&view==='goals/map')Goals.put(held.map);if(held?.stack?.length&&held.stack.every(p=>Panes[p.name])&&!held.stack.some(p=>['add','wtest','quiz','life'].includes(p.name)&&p.st.busy)){stack=held.stack;draw(true)}held=null}
+function changed(c){if(c==='me'&&!me().on&&booted)return begin();if(document.body.classList.contains('boot')){if(me().on&&booted){stack=[];$('pane').hidden=true;document.body.classList.remove('paned');$('page').inert=$('map').inert=false;begin()}return}if(c==='goals')Goals.changed();if(!stack.length&&!$('page').contains(document.activeElement?.matches?.('input,textarea')?document.activeElement:null))render()}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({view,trail,stack:clone(stack),map:Goals.snap()}));
+const boot=d=>{held=d&&d.view?d:null;connect(begin,changed)};
+hot?.ready?hot.ready(boot):boot(hot?.data);
