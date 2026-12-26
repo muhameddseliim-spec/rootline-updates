@@ -1,7 +1,7 @@
 {
-"v": 202612260054,
+"v": 202612260149,
 "needs": 2,
-"note": "The field you type in stays visible, smaller start screens",
+"note": "Connect Rootline to Claude, in Settings",
 "files": [
 {
 "p": "analysis.js",
@@ -9,7 +9,7 @@
 },
 {
 "p": "app.css",
-"h": "6cbe096f42d2e4672628262fecbdca441fa5a79bcd7a7d17de5aa130b4749121"
+"h": "61700d3c3122c2bd1b42c52bfb189b7f54491888a0575c596de28fc77a435896"
 },
 {
 "p": "brain.js",
@@ -61,7 +61,7 @@
 },
 {
 "p": "home.js",
-"h": "23d4750d6d93b36bdabea5b21fff9cbd01f3d4b47485fee444eabc91bddd9460"
+"h": "5d2a4b0a080133a072bb3a7084a04905157077d2022d911fcb56d2b096299ed0"
 },
 {
 "p": "img/d_character.webp",
@@ -681,7 +681,7 @@
 },
 {
 "p": "index.html",
-"h": "b01a30de7e005e899e523104a8f42e4e28fbe52fc27c1e3a1e50715975188771"
+"h": "1fdc1fff38dd62eb9a8afae16e56293b35df485fbf45aa80b9f48cc5047a362c"
 },
 {
 "p": "learn.js",
@@ -704,6 +704,10 @@
 "h": "c9506197caf809a075b6dee1da0d36fb19da7158ffe8a88e7b0c96c5d8623c99"
 },
 {
+"p": "link.js",
+"h": "de5d5d1761772938f9a3b220aa54e8c01de7114bb37701fed31d9119dc5cf80b"
+},
+{
 "p": "map.js",
 "h": "815e0b5bfa539e0125fec380ebafb8e0a860d84e2966d6a2ec62dd3cdf446849"
 },
@@ -713,7 +717,7 @@
 },
 {
 "p": "native.js",
-"h": "914877a505fd2e00ed078ef1347fe5ef2c8e11df614fa477759320e57b300671"
+"h": "a6aeea1d518ba5b3f3c969ff9c637a3e144141797114741132bb57533d138acc"
 },
 {
 "p": "pdfread.js",
